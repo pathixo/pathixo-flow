@@ -41,12 +41,19 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/apple-touch-icon.png',
-        width: 180,
-        height: 180,
-        alt: 'Pathixo Flow brand mark',
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Flow by Pathixo — Modern Automation Platform',
       },
     ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Flow by Pathixo — Modern Automation Platform',
+    description:
+      'Internal engineering platform and automation delivery toolkit for WhatsApp and email workflows. Scoped, configured, and operated by Pathixo engineers per client.',
+    images: ['/og-image.png'],
   },
   icons: {
     icon: [
