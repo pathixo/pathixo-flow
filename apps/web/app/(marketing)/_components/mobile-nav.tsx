@@ -40,7 +40,7 @@ export function MobileNav() {
             <Menu className="h-4 w-4" />
           </button>
         </DrawerTrigger>
-        <DrawerContent side="right" className="bg-[#08090A] border-[#25272B] p-6 flex flex-col justify-between">
+        <DrawerContent side="right" className="bg-[#08090A] border-[#25272B] p-6 flex flex-col justify-between overflow-y-auto">
           <div>
             <DrawerHeader className="p-0 pb-6 border-b border-[#25272B]">
               <div className="flex items-center gap-2">
@@ -68,6 +68,14 @@ export function MobileNav() {
           </div>
 
           <div className="pt-6 border-t border-[#25272B] flex flex-col gap-3">
+            {/* TODO: Remove temporary /workspace shortcut once /login is implemented */}
+            <Link
+              href="/workspace"
+              onClick={() => setOpen(false)}
+              className="w-full h-10 rounded-md border border-[#25272B] bg-[#15171A] text-white text-sm font-medium flex items-center justify-center hover:bg-[#1B1D21] transition-colors"
+            >
+              Open Console
+            </Link>
             <Link href="/login" onClick={() => setOpen(false)} className="w-full">
               <button
                 type="button"

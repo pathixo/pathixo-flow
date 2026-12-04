@@ -46,6 +46,13 @@ export function MarketingHeader() {
 
         {/* Actions & Mobile Nav */}
         <div className="flex items-center gap-3">
+          {/* TODO: Remove temporary /workspace shortcut once /login is implemented */}
+          <Link
+            href="/workspace"
+            className="hidden sm:inline-flex items-center h-8 px-3 rounded-md border border-[#25272B] bg-[#101113] text-xs font-medium text-white hover:bg-[#1B1D21] transition-colors"
+          >
+            Console
+          </Link>
           <Link
             href="/login"
             className="hidden sm:inline-flex text-xs font-medium text-[#A0A2A8] hover:text-white transition-colors px-2 py-1.5"
