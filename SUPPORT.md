@@ -37,4 +37,5 @@ If you suspect an active API key leak, token compromise, or high-risk security f
 
 For client deployments in production:
 * Support response times, business hours, and operational maintenance windows are governed by the signed client Statement of Work (SOW).
-* Refer to `docs/TASKS.md` and `docs/PRD.md` for standard operational runbooks and disaster recovery procedures.
+* Operational procedures live in [`docs/runbooks/`](docs/runbooks/README.md). Start there during an incident; `docs/TASKS.md` is a delivery checklist, not a runbook.
+* Runbooks that are not yet applicable are listed explicitly in the index with the service they depend on, so a missing procedure is visible rather than assumed to exist.

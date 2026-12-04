@@ -7,7 +7,7 @@ This document establishes non-negotiable engineering rules and design system con
 ## 1. Design System & Frontend Invariants
 
 ### 1.1 Design Token Enforcement
-- **No Arbitrary Hex Colors**: Never use arbitrary hex colors or inline RGB/HSL values in component templates. Use only approved design tokens defined in [`docs/DESIGN.md`](docs/DESIGN.md).
+- **No Arbitrary Hex Colors**: Never use arbitrary hex colors or inline RGB/HSL values in component templates. Use only approved design tokens defined in [`DESIGN.md`](DESIGN.md).
 - **Light-First Palette**:
   - Canvas: `#F7F7F4`
   - Surface: `#FFFFFF`
