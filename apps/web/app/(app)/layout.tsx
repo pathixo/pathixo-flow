@@ -14,5 +14,9 @@ export default function AppLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <ConsoleShell>{children}</ConsoleShell>;
+  return (
+    <div data-theme="light" className="min-h-screen bg-canvas text-text-primary">
+      <ConsoleShell>{children}</ConsoleShell>
+    </div>
+  );
 }

@@ -11,6 +11,7 @@
     "./card": "./src/components/card.tsx",
     "./dialog": "./src/components/dialog.tsx",
     "./drawer": "./src/components/drawer.tsx",
+    "./empty-state": "./src/components/empty-state.tsx",
     "./separator": "./src/components/separator.tsx",
     "./skeleton": "./src/components/skeleton.tsx",
     "./table": "./src/components/table.tsx"

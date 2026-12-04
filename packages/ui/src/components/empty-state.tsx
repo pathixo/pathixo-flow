@@ -6,6 +6,8 @@ export interface EmptyStateProps {
   icon?: React.ReactNode;
   /** Short, clear heading */
   title: string;
+  /** Heading level for document outline hierarchy */
+  headingLevel?: 'h2' | 'h3' | 'h4';
   /** Concise explanation of what will appear here */
   description: string;
   /** Optional single functional action (e.g., a Link or Button) */
@@ -19,6 +21,7 @@ export interface EmptyStateProps {
 export function EmptyState({
   icon,
   title,
+  headingLevel: Heading = 'h3',
   description,
   action,
   className,
@@ -26,7 +29,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-md border border-dashed border-border bg-surface px-6 py-12 text-center',
+        'flex flex-col items-center justify-center rounded-md border border-border bg-surface px-6 py-12 text-center',
         className
       )}
     >
@@ -38,7 +41,7 @@ export function EmptyState({
           {icon}
         </div>
       )}
-      <h3 className="text-sm font-semibold text-text-primary">{title}</h3>
+      <Heading className="text-sm font-semibold text-text-primary">{title}</Heading>
       <p className="mt-1.5 max-w-md text-sm text-text-secondary">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
