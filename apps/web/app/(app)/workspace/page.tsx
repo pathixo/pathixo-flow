@@ -34,6 +34,8 @@ import {
   CHANNEL_STATUS,
   OVERVIEW_STATS,
   RECENT_EXECUTIONS,
+  formatDurationMs,
+  formatExecutionTime,
 } from './_data/fixtures';
 
 const STAT_META: Record<
@@ -336,10 +338,12 @@ export default function WorkspaceOverviewPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="font-mono text-xs tabular-nums text-text-secondary">
-                      {row.duration}
+                      {formatDurationMs(row.durationMs)}
                     </TableCell>
                     <TableCell className="text-right text-xs text-text-secondary">
-                      {row.time}
+                      <time dateTime={row.executedAt}>
+                        {formatExecutionTime(row.executedAt)}
+                      </time>
                     </TableCell>
                   </TableRow>
                 );

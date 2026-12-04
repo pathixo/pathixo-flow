@@ -9,34 +9,36 @@ import { CONSOLE_FOCUS_RING } from './console-nav-links';
 
 const SIDEBAR_STORAGE_KEY = 'pathixo_console_sidebar_collapsed';
 
-export function ConsoleShell({ children }: { children: React.ReactNode }) {
+interface ConsoleShellProps {
+  children: React.ReactNode;
+  initialCollapsed?: boolean;
+}
+
+export function ConsoleShell({
+  children,
+  initialCollapsed = false,
+}: ConsoleShellProps) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(initialCollapsed);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const isFirstRender = React.useRef(true);
 
-  // Hydrate sidebar preference after mount to avoid SSR mismatch
+  // Persist sidebar preference in a cookie so SSR renders the exact width on reload
   React.useEffect(() => {
-    try {
-      const saved = window.sessionStorage.getItem(SIDEBAR_STORAGE_KEY);
-      if (saved === 'true') {
-        setCollapsed(true);
-      }
-    } catch {
-      // Ignore storage access errors
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
     }
-  }, []);
+    try {
+      document.cookie = `${SIDEBAR_STORAGE_KEY}=${String(collapsed)}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {
+      // Ignore cookie access errors
+    }
+  }, [collapsed]);
 
   const handleToggleCollapse = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.sessionStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
-      } catch {
-        // Ignore storage access errors
-      }
-      return next;
-    });
+    setCollapsed((prev) => !prev);
   };
 
   return (

@@ -22,6 +22,7 @@ interface CommandPaletteProps {
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
   const [query, setQuery] = React.useState('');
+  const [highlightedIndex, setHighlightedIndex] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 
   React.useEffect(() => {
@@ -40,17 +41,23 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   React.useEffect(() => {
     if (!open) {
       setQuery('');
+      setHighlightedIndex(0);
     }
   }, [open]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredItems = normalizedQuery
     ? CONSOLE_NAV_ITEMS.filter(
-        (item) =>
-          item.label.toLowerCase().includes(normalizedQuery) ||
-          item.href.toLowerCase().includes(normalizedQuery)
-      )
+      (item) =>
+        item.label.toLowerCase().includes(normalizedQuery) ||
+        item.href.toLowerCase().includes(normalizedQuery)
+    )
     : CONSOLE_NAV_ITEMS;
+
+  const activeItem = filteredItems[highlightedIndex];
+  const activeOptionId = activeItem
+    ? `command-palette-option-${highlightedIndex}`
+    : undefined;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -71,13 +78,33 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded={open}
+            aria-controls="command-palette-listbox"
+            aria-autocomplete="list"
+            aria-activedescendant={activeOptionId}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setHighlightedIndex(0);
+            }}
             onKeyDown={(e) => {
               if (e.nativeEvent.isComposing) return;
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (filteredItems.length === 0) return;
+                setHighlightedIndex((i) => Math.min(i + 1, filteredItems.length - 1));
+                return;
+              }
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (filteredItems.length === 0) return;
+                setHighlightedIndex((i) => Math.max(i - 1, 0));
+                return;
+              }
               if (e.key === 'Enter' && filteredItems.length > 0) {
                 e.preventDefault();
-                const target = filteredItems[0]!;
+                const target = filteredItems[highlightedIndex] ?? filteredItems[0]!;
                 onOpenChange(false);
                 router.push(target.href);
               }
@@ -92,15 +119,27 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           <p className="px-2 py-1.5 text-xs text-text-secondary">
             Command palette placeholder — quick navigation
           </p>
-          <div className="flex flex-col gap-0.5">
+          <div
+            id="command-palette-listbox"
+            className="flex flex-col gap-0.5"
+            role="listbox"
+            aria-label="Command palette results"
+          >
             {filteredItems.length > 0 ? (
-              filteredItems.map((item) => (
+              filteredItems.map((item, index) => (
                 <Link
                   key={item.href}
+                  id={`command-palette-option-${index}`}
                   href={item.href}
                   onClick={() => onOpenChange(false)}
+                  role="option"
+                  aria-selected={index === highlightedIndex}
+                  tabIndex={-1}
                   className={cn(
-                    'flex items-center justify-between rounded-md px-2.5 py-2 text-sm text-text-secondary hover:bg-surface-subtle hover:text-text-primary',
+                    'flex items-center justify-between rounded-md px-2.5 py-2 text-sm',
+                    index === highlightedIndex
+                      ? 'bg-brand-subtle text-text-primary'
+                      : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary',
                     CONSOLE_FOCUS_RING
                   )}
                 >
@@ -114,6 +153,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               </p>
             )}
           </div>
+          <p className="sr-only" aria-live="polite">
+            {filteredItems.length} matching command
+            {filteredItems.length === 1 ? '' : 's'}
+          </p>
         </div>
       </DialogContent>
     </Dialog>

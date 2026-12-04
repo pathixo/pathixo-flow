@@ -96,6 +96,7 @@ export function ConsoleSidebar({
     <>
       {/* Pinned Desktop Sidebar (240px expanded / 56px collapsed) */}
       <aside
+        id="console-sidebar"
         className={cn(
           'hidden lg:flex flex-col shrink-0 sticky top-0 h-screen border-r border-border bg-surface-subtle transition-[width] duration-150',
           collapsed ? 'w-14' : 'w-60'
@@ -127,6 +128,7 @@ export function ConsoleSidebar({
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
+            aria-controls="console-sidebar"
             className={cn(
               'flex h-8 w-8 items-center justify-center rounded-md text-text-secondary hover:bg-surface hover:text-text-primary transition-colors',
               CONSOLE_FOCUS_RING

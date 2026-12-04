@@ -20,7 +20,9 @@ export function ConsoleHeader({
   onOpenPalette,
 }: ConsoleHeaderProps) {
   const currentItem =
-    CONSOLE_NAV_ITEMS.find((item) => item.href === pathname) ?? CONSOLE_NAV_ITEMS[0];
+    CONSOLE_NAV_ITEMS.filter(
+      (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+    ).sort((a, b) => b.href.length - a.href.length)[0] ?? CONSOLE_NAV_ITEMS[0];
 
   return (
     <header className="sticky top-0 z-30 h-12 shrink-0 border-b border-border bg-surface px-4 lg:px-6 flex items-center justify-between gap-4">
@@ -49,7 +51,10 @@ export function ConsoleHeader({
             Workspace
           </Link>
           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-text-secondary" aria-hidden="true" />
-          <span className="font-medium text-text-primary truncate">
+          <span
+            className="font-medium text-text-primary truncate"
+            aria-current="page"
+          >
             {currentItem?.label ?? 'Overview'}
           </span>
         </nav>
@@ -59,7 +64,7 @@ export function ConsoleHeader({
         <button
           type="button"
           onClick={onOpenPalette}
-          aria-label="Open command palette"
+          aria-label="Search workspace (open command palette)"
           className={cn(
             'flex h-8 items-center gap-3 rounded-md border border-border bg-surface-subtle px-2.5 text-xs text-text-secondary hover:text-text-primary transition-colors',
             CONSOLE_FOCUS_RING

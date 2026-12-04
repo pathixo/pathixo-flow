@@ -19,8 +19,32 @@ export interface RecentExecutionItem {
   channel: 'WhatsApp' | 'Email';
   correlationId: string;
   status: 'Succeeded' | 'Failed' | 'Queued';
-  duration: string;
-  time: string;
+  /** Execution duration in milliseconds, or null while queued/in-flight. */
+  durationMs: number | null;
+  /** ISO 8601 UTC timestamp of execution. */
+  executedAt: string;
+}
+
+const EXECUTION_TIME_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'UTC',
+});
+
+/** Format duration in milliseconds for table display at the rendering edge. */
+export function formatDurationMs(durationMs: number | null): string {
+  if (durationMs === null) return '—';
+  return `${durationMs.toLocaleString('en-US')}ms`;
+}
+
+/** Format an ISO 8601 timestamp in deterministic UTC for table display. */
+export function formatExecutionTime(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return '—';
+  return `${EXECUTION_TIME_FORMATTER.format(date)} UTC`;
 }
 
 export const OVERVIEW_STATS: OverviewStat[] = [
@@ -54,8 +78,8 @@ export const RECENT_EXECUTIONS: RecentExecutionItem[] = [
     channel: 'WhatsApp',
     correlationId: 'corr_8f2a19',
     status: 'Succeeded',
-    duration: '312ms',
-    time: '2m ago',
+    durationMs: 312,
+    executedAt: '2026-12-05T02:58:00Z',
   },
   {
     id: 'exec-2',
@@ -63,8 +87,8 @@ export const RECENT_EXECUTIONS: RecentExecutionItem[] = [
     channel: 'Email',
     correlationId: 'corr_7c4b02',
     status: 'Succeeded',
-    duration: '485ms',
-    time: '14m ago',
+    durationMs: 485,
+    executedAt: '2026-12-05T02:46:00Z',
   },
   {
     id: 'exec-3',
@@ -72,8 +96,8 @@ export const RECENT_EXECUTIONS: RecentExecutionItem[] = [
     channel: 'WhatsApp',
     correlationId: 'corr_5e9d11',
     status: 'Queued',
-    duration: '—',
-    time: '27m ago',
+    durationMs: null,
+    executedAt: '2026-12-05T02:33:00Z',
   },
   {
     id: 'exec-4',
@@ -81,7 +105,7 @@ export const RECENT_EXECUTIONS: RecentExecutionItem[] = [
     channel: 'Email',
     correlationId: 'corr_3a1f88',
     status: 'Failed',
-    duration: '1,204ms',
-    time: '1h ago',
+    durationMs: 1204,
+    executedAt: '2026-12-05T02:00:00Z',
   },
 ];
