@@ -4,7 +4,7 @@ import { ConsoleShell } from './_components/console-shell';
 import {
   CONSOLE_THEME_COOKIE_KEY,
   parseConsoleTheme,
-} from './_components/console-theme';
+} from './_components/console-theme-shared';
 
 export const metadata: Metadata = {
   title: 'Workspace',
