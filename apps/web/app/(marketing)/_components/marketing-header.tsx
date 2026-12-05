@@ -1,4 +1,5 @@
 import * as React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { MarketingContainer } from './marketing-container';
 import { MobileNav } from './mobile-nav';
@@ -18,9 +19,14 @@ export function MarketingHeader() {
       <MarketingContainer className="h-16 flex items-center justify-between">
         {/* Brand Wordmark: "Flow by Pathixo" */}
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="flex h-6 w-6 items-center justify-center rounded bg-white text-black font-bold text-xs tracking-tight">
-            F
-          </div>
+          <Image
+            src="/pathixo-logo.svg"
+            alt=""
+            width={24}
+            height={24}
+            className="h-6 w-6 rounded"
+            priority
+          />
           <div className="flex items-baseline gap-1.5">
             <span className="text-sm font-semibold tracking-tight text-white">
               Flow
