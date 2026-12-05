@@ -37,7 +37,7 @@ export const buttonVariants = cva(
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  VariantProps<typeof buttonVariants> {
   asChild?: boolean;
 }
 
@@ -55,8 +55,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = 'Button';
 
-export interface IconButtonProps extends ButtonProps {
+export interface IconButtonProps
+  extends Omit<ButtonProps, 'size'> {
   'aria-label': string;
+  size?: 'icon' | 'icon-sm';
 }
 
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(

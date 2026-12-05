@@ -10,15 +10,12 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@pathixo/ui';
-import type { NavLinkItem } from './marketing-header';
+import { MARKETING_FOCUS_RING, type NavLinkItem } from './nav-links';
 
 interface MobileNavProps {
   links: NavLinkItem[];
   activeSection?: string;
 }
-
-const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090A]';
 
 export function MobileNav({ links, activeSection = '' }: MobileNavProps) {
   const [open, setOpen] = React.useState(false);
@@ -29,7 +26,7 @@ export function MobileNav({ links, activeSection = '' }: MobileNavProps) {
         <DrawerTrigger asChild>
           <button
             type="button"
-            className={`flex h-10 w-10 items-center justify-center rounded-md border border-[#25272B] bg-[#101113] text-[#A0A2A8] hover:text-white transition-colors ${FOCUS_RING}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-md border border-[#25272B] bg-[#101113] text-[#A0A2A8] hover:text-white transition-colors ${MARKETING_FOCUS_RING}`}
             aria-label="Open mobile navigation menu"
             aria-expanded={open}
             aria-controls="mobile-navigation-drawer"
@@ -40,7 +37,7 @@ export function MobileNav({ links, activeSection = '' }: MobileNavProps) {
         <DrawerContent
           id="mobile-navigation-drawer"
           side="right"
-          className="bg-[#08090A] border-[#25272B] p-6 flex flex-col justify-between"
+          className="bg-[#08090A] border-[#25272B] p-6 flex flex-col justify-between overflow-y-auto"
         >
           <div>
             <DrawerHeader className="p-0 pb-6 border-b border-[#25272B]">
@@ -49,7 +46,7 @@ export function MobileNav({ links, activeSection = '' }: MobileNavProps) {
                   F
                 </div>
                 <DrawerTitle className="text-sm font-semibold tracking-tight text-white">
-                  Flow <span className="text-[#747780] font-normal text-xs">by Pathixo</span>
+                  Flow <span className="text-[#82848C] font-normal text-xs">by Pathixo</span>
                 </DrawerTitle>
               </div>
             </DrawerHeader>
@@ -63,7 +60,7 @@ export function MobileNav({ links, activeSection = '' }: MobileNavProps) {
                     href={item.href}
                     onClick={() => setOpen(false)}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`min-h-[44px] flex items-center justify-between text-base font-medium transition-colors py-2.5 px-2 rounded-md border-b border-[#1E2024] ${FOCUS_RING} ${
+                    className={`min-h-[44px] flex items-center justify-between text-base font-medium transition-colors py-2.5 px-2 rounded-md border-b border-[#1E2024] ${MARKETING_FOCUS_RING} ${
                       isActive ? 'text-white' : 'text-[#A0A2A8] hover:text-white'
                     }`}
                   >
@@ -81,17 +78,25 @@ export function MobileNav({ links, activeSection = '' }: MobileNavProps) {
             className="pt-6 border-t border-[#25272B] flex flex-col gap-3"
             aria-label="Account actions"
           >
+            {/* TODO: Remove temporary /workspace shortcut once /login is implemented */}
+            <Link
+              href="/workspace"
+              onClick={() => setOpen(false)}
+              className={`w-full min-h-[44px] rounded-md border border-[#25272B] bg-[#15171A] text-white text-sm font-medium flex items-center justify-center hover:bg-[#1B1D21] transition-colors ${MARKETING_FOCUS_RING}`}
+            >
+              Open Console
+            </Link>
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className={`w-full min-h-[44px] rounded-md border border-[#25272B] bg-[#101113] text-white text-sm font-medium flex items-center justify-center hover:bg-[#1B1D21] transition-colors ${FOCUS_RING}`}
+              className={`w-full min-h-[44px] rounded-md border border-[#25272B] bg-[#101113] text-white text-sm font-medium flex items-center justify-center hover:bg-[#1B1D21] transition-colors ${MARKETING_FOCUS_RING}`}
             >
               Log in
             </Link>
             <a
               href="#cta"
               onClick={() => setOpen(false)}
-              className={`w-full min-h-[44px] rounded-md bg-white text-[#08090A] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-200 transition-colors ${FOCUS_RING}`}
+              className={`w-full min-h-[44px] rounded-md bg-white text-[#08090A] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-200 transition-colors ${MARKETING_FOCUS_RING}`}
             >
               Request an assessment
               <ArrowRight className="h-4 w-4" />

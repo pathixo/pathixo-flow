@@ -11,6 +11,7 @@
   --color-text-primary: rgb(var(--color-text-primary) / <alpha-value>);
   --color-text-secondary: rgb(var(--color-text-secondary) / <alpha-value>);
   --color-text-muted: rgb(var(--color-text-muted) / <alpha-value>);
+  --color-scrim: rgb(var(--color-scrim) / <alpha-value>);
   --color-brand: rgb(var(--color-brand) / <alpha-value>);
   --color-brand-hover: rgb(var(--color-brand-hover) / <alpha-value>);
   --color-brand-subtle: rgb(var(--color-brand-subtle) / <alpha-value>);
@@ -30,7 +31,7 @@
 }
 
 html, body {
-  background-color: #08090A;
-  color: #F5F5F5;
+  background-color: rgb(var(--color-canvas));
+  color: rgb(var(--color-text-primary));
 }
 

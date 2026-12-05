@@ -4,23 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { MarketingContainer } from './marketing-container';
 import { MobileNav } from './mobile-nav';
-
-export interface NavLinkItem {
-  label: string;
-  href: string;
-}
-
-export const NAV_LINKS: NavLinkItem[] = [
-  { label: 'Capabilities', href: '#capabilities' },
-  { label: 'Channels', href: '#channels' },
-  { label: 'Workflows', href: '#workflows' },
-  { label: 'Integrations', href: '#integrations' },
-  { label: 'How we work', href: '#reliability' },
-  { label: 'Contact', href: '#cta' },
-];
-
-const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090A]';
+import { MARKETING_FOCUS_RING, NAV_LINKS } from './nav-links';
 
 export function MarketingHeader() {
   const [activeSection, setActiveSection] = React.useState<string>('');
@@ -87,7 +71,7 @@ export function MarketingHeader() {
         {/* Brand Wordmark: "Flow by Pathixo" */}
         <Link
           href="/"
-          className={`flex items-center gap-2.5 min-h-[40px] px-1 -ml-1 rounded-md group transition-colors ${FOCUS_RING}`}
+          className={`flex items-center gap-2.5 min-h-[40px] px-1 -ml-1 rounded-md group transition-colors ${MARKETING_FOCUS_RING}`}
         >
           <div className="flex h-6 w-6 items-center justify-center rounded bg-white text-[#08090A] font-bold text-xs tracking-tight transition-colors group-hover:bg-neutral-200">
             F
@@ -96,7 +80,7 @@ export function MarketingHeader() {
             <span className="text-sm font-semibold tracking-tight text-white">
               Flow
             </span>
-            <span className="text-xs font-medium text-[#747780] transition-colors group-hover:text-[#A0A2A8]">
+            <span className="text-xs font-medium text-[#82848C] transition-colors group-hover:text-[#A0A2A8]">
               by Pathixo
             </span>
           </div>
@@ -114,7 +98,7 @@ export function MarketingHeader() {
                 key={link.label}
                 href={link.href}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative inline-flex items-center min-h-[40px] px-1 text-sm font-medium transition-colors rounded-md ${FOCUS_RING} ${
+                className={`relative inline-flex items-center min-h-[40px] px-1 text-sm font-medium transition-colors rounded-md ${MARKETING_FOCUS_RING} ${
                   isActive
                     ? 'text-white after:absolute after:bottom-1 after:left-1 after:right-1 after:h-[2px] after:rounded-full after:bg-white'
                     : 'text-[#A0A2A8] hover:text-white'
@@ -128,17 +112,24 @@ export function MarketingHeader() {
 
         {/* Actions & Mobile Nav */}
         <div className="flex items-center gap-3">
+          {/* TODO: Remove temporary /workspace shortcut once /login is implemented */}
+          <Link
+            href="/workspace"
+            className={`hidden sm:inline-flex items-center min-h-[40px] px-3 rounded-md border border-[#25272B] bg-[#101113] text-sm font-medium text-white hover:bg-[#1B1D21] transition-colors ${MARKETING_FOCUS_RING}`}
+          >
+            Console
+          </Link>
           <Link
             href="/login"
-            className={`hidden sm:inline-flex items-center min-h-[40px] px-3 rounded-md text-sm font-medium text-[#A0A2A8] hover:text-white transition-colors ${FOCUS_RING}`}
+            className={`hidden sm:inline-flex items-center min-h-[40px] px-3 rounded-md text-sm font-medium text-[#A0A2A8] hover:text-white transition-colors ${MARKETING_FOCUS_RING}`}
           >
             Log in
           </Link>
           <a
             href="#cta"
-            className={`hidden sm:inline-flex items-center justify-center min-h-[40px] px-4 rounded-md bg-white text-[#08090A] text-sm font-semibold hover:bg-neutral-200 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${FOCUS_RING}`}
+            className={`hidden sm:inline-flex items-center justify-center min-h-[40px] px-4 rounded-md bg-white text-[#08090A] text-sm font-semibold hover:bg-neutral-200 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${MARKETING_FOCUS_RING}`}
           >
-            Request assessment
+            Request an assessment
           </a>
           <MobileNav links={NAV_LINKS} activeSection={activeSection} />
         </div>
