@@ -9,7 +9,8 @@
   --color-border-subtle: 236 238 233;
   --color-text-primary: 29 36 33;
   --color-text-secondary: 104 113 107;
-  --color-text-muted: 147 155 149;
+  --color-text-muted: 99 107 101;
+  --color-scrim: 8 9 10;
   --color-brand: 184 92 56;
   --color-brand-hover: 158 77 44;
   --color-brand-subtle: 248 239 234;
@@ -33,7 +34,8 @@
   --color-border-subtle: 28 30 33;
   --color-text-primary: 245 245 245;
   --color-text-secondary: 160 162 168;
-  --color-text-muted: 116 119 128;
+  --color-text-muted: 124 128 138;
+  --color-scrim: 8 9 10;
   --color-brand: 217 119 79;
   --color-brand-hover: 229 139 101;
   --color-brand-subtle: 42 26 20;

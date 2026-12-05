@@ -14,19 +14,13 @@ A clear, concise summary of the changes proposed in this pull request.
 ## Affected Components
 
 - [ ] `apps/web`
-- [ ] `packages/design-tokens`
 - [ ] `packages/ui`
-- [ ] `apps/whatsapp-automation`
-- [ ] `apps/email-automation`
-- [ ] `packages/automation-contracts`
-- [ ] `packages/configuration`
-- [ ] `packages/queue`
-- [ ] `packages/retry`
-- [ ] `packages/billing-core`
-- [ ] `packages/observability`
-- [ ] `packages/testing`
+- [ ] `packages/design-tokens`
+- [ ] `docs/` (ADRs, runbooks, specifications)
 - [ ] `.github/workflows` / CI
-- [ ] `docs/` / Documentation & ADRs
+- [ ] Planned: `apps/whatsapp-automation`
+- [ ] Planned: `apps/email-automation`
+- [ ] Planned: `packages/automation-contracts`, `configuration`, `queue`, `retry`, `billing-core`, `observability`, `testing`
 
 ## Traceability & Requirements Mapping
 
@@ -40,7 +34,15 @@ A clear, concise summary of the changes proposed in this pull request.
 - [ ] **WhatsApp Business Policy Compliance**: Workflows verify explicit opt-in/consent before dispatch; out-of-session dispatches use approved templates only; opt-out keywords (`STOP`) are honored.
 - [ ] **Idempotency Guard**: All outbound dispatches and webhook ingestions enforce duplicate prevention via unique idempotency keys.
 - [ ] **Financial Metering Attribution**: Outbound billable events emit traceable usage records with dynamic rate cards from `@pathixo/billing-core`.
-- [ ] **Quality Checks**: Local tests, linting, and typechecks pass (`pnpm run typecheck && pnpm run test`).
+- [ ] **Quality Checks**: Local tests, linting, and typechecks pass (`pnpm --if-present run typecheck && pnpm --if-present run lint && pnpm --if-present run test`).
+
+## Documentation Checklist
+
+- [ ] User-visible change is recorded under `[Unreleased]` in `CHANGELOG.md`.
+- [ ] Architectural decision is captured as an ADR in `docs/adr/` (or no architectural decision was made).
+- [ ] New or changed operational procedure is documented in `docs/runbooks/`.
+- [ ] Setup, scripts, or layout changes are reflected in `README.md`.
+- [ ] No document links to a procedure, file, or command that does not exist.
 
 ## Testing Performed
 

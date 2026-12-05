@@ -9,12 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Planned
-- Root monorepo workspace scaffolding (`pnpm-workspace.yaml`, `turbo.json`).
-- `packages/configuration` schema validation module with Zod and runtime secret masking.
-- `packages/observability` structured logging with correlation ID propagation.
-- `packages/billing-core` immutable `UsageEvent` schema and versioned rate cards.
-- `packages/queue` durable BullMQ wrapper with exponential retry backoff.
+### Documentation
+- **Documentation gap closure** — documentation now matches the repository instead of the planned system:
+  - `README.md`: executable quickstart (`pnpm install && pnpm dev`), as-built repository layout, and an explicit current-state table. Removed instructions for Docker Compose and services that do not exist.
+  - `docs/README.md`: single index for all engineering documentation.
+  - `docs/adr/`: one immutable file per decision, with index, template, and a status lifecycle. ADR-001–005 migrated from `docs/DECISION.md`; ADR-0006–0011 added for decisions already implemented (App Router, Tailwind v4 tokens, Radix wrappers, route groups, workspace tooling, docs-as-code).
+  - `docs/runbooks/`: runbook index plus live procedures for CI failure triage, secret rotation, and broken local development; deploy and rollback documented as blocked on a hosting decision.
+  - `docs/API.md`: records that no HTTP API exists and sets the OpenAPI generation contract for the first endpoint.
+  - `SUPPORT.md`: corrected a pointer that sent on-call readers to a task checklist for runbooks.
+  - `CONTRIBUTING.md`: aligned with the mandatory pre-commit protocol, flag ordering, documentation obligations, and release/versioning rules.
+  - `.github/pull_request_template.md`: affected-component list now reflects real packages; added documentation checklist.
+
+---
+
+## [0.2.0] - 2026-12-04
+
+### Added
+- **Marketing web application** (`apps/web`): Next.js 15 App Router with React 19 and Tailwind CSS v4, serving the public marketing page with responsive header, mobile navigation drawer, and section navigation.
+- **Design token package** (`packages/design-tokens`): CSS custom properties for dark marketing and light console themes, Tailwind preset, and typed token exports.
+- **Component library** (`packages/ui`): accessible Radix-based primitives — button, badge, card, dialog, drawer, separator, skeleton, and table.
+- **Repository automation**: labeler with exclusive label families, issue automation, repository integrity checks, stale handling, and release drafter.
+- **Security pipeline**: static security firewall, Gitleaks secret scanning, scheduled vulnerability scanning, and a PR checklist gate for mandatory compliance items.
+
+### Changed
+- CI enforces lint, typecheck, and workspace tests with `--if-present` so packages without a given script do not fail the run.
 
 ---
 

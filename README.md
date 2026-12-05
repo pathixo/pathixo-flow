@@ -2,110 +2,147 @@
 
 > **Internal engineering platform and reusable automation delivery toolkit for WhatsApp and Email business workflows.**
 
-[![License: Proprietary / Internal](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
 [![Monorepo: pnpm](https://img.shields.io/badge/Monorepo-pnpm-blue.svg)](https://pnpm.io/)
-[![CI Status](https://img.shields.io/badge/CI-Passing-brightgreen.svg)](#)
+[![License: Proprietary / Internal](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
 
 ---
 
-## 1. Executive Overview
+## 1. What This Is
 
-**Pathixo Flow** (formerly referenced internally as *Pathixo Automation Suite*) is an internal delivery platform developed by **Pathixo Pvt. Ltd.** It allows engineering teams to scope, configure, test, deploy, and operate repeatable client automations without rebuilding infrastructure from scratch for each engagement.
+**Pathixo Flow** is an internal delivery platform developed by **Pathixo Pvt. Ltd.** It lets engineers scope, configure, test, deploy, and operate repeatable client automations without rebuilding infrastructure for each engagement.
 
-### Core Delivery Philosophy
 > **Build the reusable 70–80% once, configure the common cases, and reserve custom development for client-specific business logic.**
 
-The platform is **not** a public self-serve SaaS product and **not** a visual drag-and-drop workflow builder. It is a developer-operated, production-grade toolkit engineered to deliver reliable automation services with strict client isolation, deterministic idempotency, and automated financial cost attribution.
+The platform is **not** a public self-serve SaaS product and **not** a visual drag-and-drop workflow builder. It is a developer-operated toolkit engineered for reliable automation delivery with strict client isolation, deterministic idempotency, and automated cost attribution.
+
+Product rationale, scope, and non-goals: [`docs/PRD.md`](docs/PRD.md).
 
 ---
 
-## 2. Repository Topology
+## 2. Current State
 
-The repository follows a clean monorepo structure designed for independent releases:
+Be precise about what exists, so nobody debugs a system that was never built.
+
+| Area | Status |
+| --- | --- |
+| `apps/web` — marketing site | **Implemented.** Next.js 15 App Router, React 19, Tailwind v4 |
+| `packages/ui` — component library | **Implemented.** Radix-based primitives |
+| `packages/design-tokens` — themes | **Implemented.** CSS variables and Tailwind preset |
+| `(auth)` and `(app)` route groups | Planned — see [ADR-0009](docs/adr/0009-route-group-segregation.md) |
+| `apps/whatsapp-automation` | Planned — not yet created |
+| `apps/email-automation` | Planned — not yet created |
+| Queue, billing, observability, retry packages | Planned — not yet created |
+| HTTP API | None. See [`docs/API.md`](docs/API.md) |
+| Automated tests | None yet. `pnpm test` is a no-op |
+
+---
+
+## 3. Repository Layout
 
 ```text
 pathixo-flow/
 ├── apps/
-│   ├── whatsapp-automation/   # Independent WhatsApp event ingestion & dispatch service
-│   └── email-automation/      # Independent transactional & workflow email service
+│   └── web/                      # Next.js 15 marketing site and future console
 ├── packages/
-│   ├── automation-contracts/  # Shared TypeScript types, event schemas & job definitions
-│   ├── configuration/         # Strict schema validation & secret redaction
-│   ├── queue/                 # Durable queue registration & worker abstraction
-│   ├── retry/                 # Bounded exponential backoff & failure classification
-│   ├── billing-core/          # P0 usage metering ledger & versioned rate cards
-│   ├── observability/         # Structured JSON logging & correlation ID tracing
-│   └── testing/               # Shared test fakes, fixtures & contract validators
-├── clients/
-│   └── examples/              # Standardized, validated client deployment templates
-├── docs/                      # Architecture Decision Records (ADRs) & runbooks
-├── .github/                   # Workflows, issue templates, and PR guidelines
-└── .planning/                 # GSD governance, requirements & milestone tracking
+│   ├── design-tokens/            # CSS variables, Tailwind preset, typed tokens
+│   └── ui/                       # Accessible Radix-based component library
+├── docs/                         # PRD, architecture, ADRs, runbooks
+│   ├── adr/                      # One file per architecture decision
+│   └── runbooks/                 # Operational procedures
+├── .planning/                    # Requirements, milestones, phase plans
+└── .github/                      # CI workflows, templates, labeler config
 ```
 
+Planned services (`apps/whatsapp-automation`, `apps/email-automation`) and shared packages (`automation-contracts`, `configuration`, `queue`, `retry`, `billing-core`, `observability`) are described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and tracked in [`ROADMAP.md`](ROADMAP.md). They are not present in the repository yet.
+
 ---
 
-## 3. Quickstart & Local Development
+## 4. Quickstart
+
+Under ten minutes on a clean machine. No Docker, no database, no external services.
 
 ### Prerequisites
-* **Node.js**: `v20.x` or `v22.x` (LTS)
-* **Package Manager**: `pnpm >= 9.x`
-* **Docker & Docker Compose** (for local PostgreSQL and Redis)
 
-### Setup Instructions
+- **Node.js** `v20.x` or `v22.x` (LTS)
+- **pnpm** `9.x` — the repository pins `pnpm@9.15.4`
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/pathixo/flow.git
-   cd flow
-   ```
+```bash
+corepack enable
+corepack prepare pnpm@9.15.4 --activate
+```
 
-2. **Install workspace dependencies**:
-   ```bash
-   pnpm install
-   ```
+### Run it
 
-3. **Start local infrastructure**:
-   ```bash
-   docker compose up -d
-   ```
+```bash
+git clone https://github.com/pathixo/pathixo-flow.git
+cd pathixo-flow
+pnpm install
+pnpm dev
+```
 
-4. **Validate configuration & run typecheck**:
-   ```bash
-   pnpm run typecheck
-   pnpm run test
-   ```
+Open **http://localhost:3000**. The marketing page renders at the root route.
 
-5. **Run a specific channel service**:
-   ```bash
-   pnpm --filter @pathixo/whatsapp-automation dev
-   # or
-   pnpm --filter @pathixo/email-automation dev
-   ```
+### Verify the workspace
 
----
+```bash
+pnpm --if-present run typecheck
+pnpm --if-present run lint
+pnpm --if-present run test      # no test suites yet; exits successfully
+pnpm build
+```
 
-## 4. Engineering Invariants & Quality Standards
+> **Flag order matters.** Write `pnpm --if-present run lint`, not `pnpm run lint --if-present`. The second form forwards `--if-present` to the underlying tool and fails.
 
-* **Zero Committed Secrets**: Production credentials, provider API keys, and client secrets must never be committed to Git.
-* **Validated Configuration**: Startup fails immediately if required configuration variables are missing or malformed.
-* **Strict Type Safety**: All inter-service and provider payloads are strictly validated using schema validators (e.g. Zod).
-* **Deterministic Provider Fakes**: All unit and integration test suites run against mock providers and local fixtures without making live billable API calls.
+### Useful commands
 
----
+| Command | Effect |
+| --- | --- |
+| `pnpm dev` | Start `apps/web` in development mode |
+| `pnpm build` | Build every workspace package |
+| `pnpm --if-present run lint` | Lint every workspace |
+| `pnpm --if-present run typecheck` | Typecheck every workspace |
+| `pnpm clean` | Remove build outputs |
 
-## 5. Documentation & Governance
-
-* **[Contributing Guidelines](CONTRIBUTING.md)**: Monorepo workflow, branch naming, PR conventions, and code review rules.
-* **[Code of Conduct](CODE_OF_CONDUCT.md)**: Professional standards and collaboration guidelines.
-* **[Project Charter](.planning/PROJECT.md)**: Product goals, non-goals, and team responsibilities.
-* **[Traceable Requirements](.planning/REQUIREMENTS.md)**: P0/P1/P2 requirement matrix from PRD v1.0 and Financial Plan v1.0.
-* **[Roadmap](.planning/ROADMAP.md)**: Phased delivery plan from Phase 0 to Phase 5.
+If something fails on a working machine, see [`docs/runbooks/local-dev-broken.md`](docs/runbooks/local-dev-broken.md).
 
 ---
 
-## 6. License & Ownership
+## 5. Engineering Invariants
 
-Copyright © 2026 **Pathixo Pvt. Ltd.** All rights reserved.  
-This software, documentation, and tooling are proprietary to Pathixo Pvt. Ltd. Unauthorized distribution or copying is strictly prohibited.
+These are non-negotiable and enforced in review and CI:
 
+- **Zero committed secrets** — no provider tokens, API keys, or client credentials in source, fixtures, or history.
+- **No real phone numbers** — use `+12025550100`–`+12025550199` for every fixture and example.
+- **Idempotency first** — every webhook ingestion and outbound dispatch has persistent duplicate suppression.
+- **Financial metering** — billable events emit traceable usage records; rates come from a dynamic rate card, never hardcoded.
+- **Client isolation** — one client's failure or deployment never affects another.
+- **Strict types** — `strict` and `noUncheckedIndexedAccess` are on; `any` requires justification.
+
+Full operating rules for humans and AI agents: [`AGENTS.md`](AGENTS.md).
+
+---
+
+## 6. Documentation
+
+Start at [`docs/README.md`](docs/README.md). The documents most people need first:
+
+| Document | Purpose |
+| --- | --- |
+| [`docs/README.md`](docs/README.md) | Index of all engineering documentation |
+| [`docs/PRD.md`](docs/PRD.md) | Product requirements, scope, non-goals |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System shape and data flow |
+| [`docs/adr/`](docs/adr/README.md) | Why key technical decisions were made |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, testing, and pull request workflow |
+| [`docs/runbooks/`](docs/runbooks/README.md) | What to do when something breaks |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed per release |
+| [`ROADMAP.md`](ROADMAP.md) | Milestones and delivery phases |
+
+---
+
+## 7. Support, Security, and Ownership
+
+- **Questions and handover:** [`SUPPORT.md`](SUPPORT.md)
+- **Vulnerability disclosure:** [`SECURITY.md`](SECURITY.md) — report privately to `security@pathixo.com`, never in a public issue
+- **Decision rights:** [`GOVERNANCE.md`](GOVERNANCE.md)
+
+Copyright © 2026 **Pathixo Pvt. Ltd.** All rights reserved. This software and its documentation are proprietary. Unauthorized distribution or copying is prohibited.
