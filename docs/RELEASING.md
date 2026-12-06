@@ -26,7 +26,7 @@ feature / fix / docs branch
 
 ## 2. Semantic Versioning Specification (SemVer 2.0.0)
 
-Pathixo Flow adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`):
+Pathixo Flow adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`) on the `0.x.y` → `v1.0.0` track. For authoritative tag-naming rules, pre-release suffixes, and monorepo version synchronization, see [`VERSIONING.md`](../VERSIONING.md).
 
 | Component | Trigger Criteria | Example Changes |
 | :--- | :--- | :--- |

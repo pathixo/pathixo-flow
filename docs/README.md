@@ -33,6 +33,8 @@ Start here. Everything an engineer needs to build, run, or debug the system live
 | --- | --- |
 | [`../AGENTS.md`](../AGENTS.md) | Operating rules and invariants for AI agents and pair programmers |
 | [`../GOVERNANCE.md`](../GOVERNANCE.md) | Decision rights and review authority |
+| [`../VERSIONING.md`](../VERSIONING.md) | Version tag naming (`v1.0.0`), SemVer track, and monorepo sync rules |
+| [`RELEASING.md`](RELEASING.md) | Pre-flight release checklist, tagging runbook, and rollback playbook |
 | [`../SECURITY.md`](../SECURITY.md) | Vulnerability disclosure and secret-handling policy |
 | [`../SUPPORT.md`](../SUPPORT.md) | Support channels and escalation |
 | [`../.planning/`](../.planning/) | Requirements, milestone state, and phase plans |
