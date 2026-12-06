@@ -78,14 +78,6 @@ export function MobileNav({ links, activeSection = '' }: MobileNavProps) {
             className="pt-6 border-t border-[#25272B] flex flex-col gap-3"
             aria-label="Account actions"
           >
-            {/* TODO: Remove temporary /workspace shortcut once /login is implemented */}
-            <Link
-              href="/workspace"
-              onClick={() => setOpen(false)}
-              className={`w-full min-h-[44px] rounded-md border border-[#25272B] bg-[#15171A] text-white text-sm font-medium flex items-center justify-center hover:bg-[#1B1D21] transition-colors ${MARKETING_FOCUS_RING}`}
-            >
-              Open Console
-            </Link>
             <Link
               href="/login"
               onClick={() => setOpen(false)}
