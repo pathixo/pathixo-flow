@@ -2,25 +2,25 @@
 @import "@pathixo/design-tokens/css";
 
 @theme inline {
-  --color-canvas: rgb(var(--color-canvas) / <alpha-value>);
-  --color-surface: rgb(var(--color-surface) / <alpha-value>);
-  --color-surface-subtle: rgb(var(--color-surface-subtle) / <alpha-value>);
-  --color-surface-elevated: rgb(var(--color-surface-elevated) / <alpha-value>);
-  --color-border: rgb(var(--color-border) / <alpha-value>);
-  --color-border-subtle: rgb(var(--color-border-subtle) / <alpha-value>);
-  --color-text-primary: rgb(var(--color-text-primary) / <alpha-value>);
-  --color-text-secondary: rgb(var(--color-text-secondary) / <alpha-value>);
-  --color-text-muted: rgb(var(--color-text-muted) / <alpha-value>);
-  --color-scrim: rgb(var(--color-scrim) / <alpha-value>);
-  --color-brand: rgb(var(--color-brand) / <alpha-value>);
-  --color-brand-hover: rgb(var(--color-brand-hover) / <alpha-value>);
-  --color-brand-subtle: rgb(var(--color-brand-subtle) / <alpha-value>);
-  --color-success: rgb(var(--color-success) / <alpha-value>);
-  --color-success-bg: rgb(var(--color-success-bg) / <alpha-value>);
-  --color-warning: rgb(var(--color-warning) / <alpha-value>);
-  --color-warning-bg: rgb(var(--color-warning-bg) / <alpha-value>);
-  --color-danger: rgb(var(--color-danger) / <alpha-value>);
-  --color-danger-bg: rgb(var(--color-danger-bg) / <alpha-value>);
+  --color-canvas: rgb(var(--color-canvas));
+  --color-surface: rgb(var(--color-surface));
+  --color-surface-subtle: rgb(var(--color-surface-subtle));
+  --color-surface-elevated: rgb(var(--color-surface-elevated));
+  --color-border: rgb(var(--color-border));
+  --color-border-subtle: rgb(var(--color-border-subtle));
+  --color-text-primary: rgb(var(--color-text-primary));
+  --color-text-secondary: rgb(var(--color-text-secondary));
+  --color-text-muted: rgb(var(--color-text-muted));
+  --color-scrim: rgb(var(--color-scrim));
+  --color-brand: rgb(var(--color-brand));
+  --color-brand-hover: rgb(var(--color-brand-hover));
+  --color-brand-subtle: rgb(var(--color-brand-subtle));
+  --color-success: rgb(var(--color-success));
+  --color-success-bg: rgb(var(--color-success-bg));
+  --color-warning: rgb(var(--color-warning));
+  --color-warning-bg: rgb(var(--color-warning-bg));
+  --color-danger: rgb(var(--color-danger));
+  --color-danger-bg: rgb(var(--color-danger-bg));
 
   --radius-sm: var(--radius-sm, 2px);
   --radius-md: var(--radius-md, 4px);
