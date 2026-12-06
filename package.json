@@ -16,6 +16,12 @@
   "devDependencies": {
     "typescript": "^5.7.3",
     "prettier": "^3.5.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": ">=8.5.23",
+      "cross-spawn": ">=7.1.1"
+    }
   }
 }
 
