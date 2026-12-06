@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation & Planning
+- **Documentation Pack v1.0 alignment & repository audit**:
+  - Added [`docs/audits/REPOSITORY_AUDIT_2026-12-06.md`](docs/audits/REPOSITORY_AUDIT_2026-12-06.md) recording verified codebase, CI/security (`vulnerability-scan.yml` `#13`), and documentation drift.
+  - Added [`docs/STRATEGY.md`](docs/STRATEGY.md), [`docs/METRICS.md`](docs/METRICS.md), and [`docs/OPEN_DECISIONS.md`](docs/OPEN_DECISIONS.md).
+  - Reconciled `README.md`, `ROADMAP.md`, `AGENTS.md`, `SECURITY.md`, `docs/PRD.md`, `docs/SCOPE.md`, `docs/ARCHITECTURE.md`, `docs/TECHNICAL_SPECIFICATION.md`, `docs/DESIGN.md`, `docs/COMPONENTS.md`, `docs/RULES.md`, `docs/TASKS.md`, and `docs/adr/README.md` (codifying immutable ADRs `0001`–`0011` and `0012+` sequential numbering).
+  - Closed `v2.0` as-built in `.planning/MILESTONES.md` and initialized `v3.0 — 30-Day WhatsApp Lead Pilot` (Phases 11–14) in `.planning/`.
+
 ### Documentation
 - **Documentation gap closure** — documentation now matches the repository instead of the planned system:
   - `README.md`: executable quickstart (`pnpm install && pnpm dev`), as-built repository layout, and an explicit current-state table. Removed instructions for Docker Compose and services that do not exist.

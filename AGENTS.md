@@ -43,21 +43,22 @@ flow/
 
 Always adhere to the three isolated route boundaries in `apps/web/app/`:
 
-1. **`(marketing)`** — Public marketing website:
+1. **`(marketing)`** — Public marketing website (**Implemented**):
    - Dark theme canvas (`#08090A`).
    - Shared `MarketingContainer` and editorial header/footer layout.
    - Clean root URLs (`/`, `/product`, `/pricing`, `/contact`).
 
-2. **`(auth)`** — Public authentication flows:
+2. **`(auth)`** — Public authentication flows (**Planned — not yet created**):
    - Distraction-free, warm neutral light canvas (`#F7F7F4`).
    - Centered card layout for `/login`, `/signup`, `/forgot-password`, `/reset-password`.
    - Must include `robots: { index: false, follow: false }` metadata protection.
 
-3. **`(app)`** — Authenticated customer console:
+3. **`(app)`** — Internal operations & engineering console (**Implemented as fixture shell; auth guard pending**):
    - Operational console layout with 240px collapsible sidebar and 48px header.
    - Accessible light theme (`#F7F7F4` canvas, `#FFFFFF` surfaces).
-   - Routes: `/workspace`, `/workspace/whatsapp`, `/workspace/email`, `/workspace/ledger`.
-   - Must include `robots: { index: false, follow: false }` metadata protection.
+   - Initial console audience: **Pathixo engineers and internal operations** (not client self-service).
+   - Routes: `/workspace`, `/workspace/whatsapp`, `/workspace/email`, `/workspace/workflows`, `/workspace/ledger`, `/workspace/operations`, `/workspace/settings`.
+   - Must include `robots: { index: false, follow: false }` metadata protection. Never wire real client data before authentication/authorization guards are implemented.
 
 ---
 
@@ -168,7 +169,19 @@ git grep --cached -E "0\.8631|0\.1150" apps/ || true
 
 ---
 
-## 7. Pull Request & Commit Rules
+## 7. Decision Authority, Immutable ADRs & Material Changes
+
+1. **Immutable ADRs (`0001`–`0011`) & Sequential Numbering (`0012+`) — Non-Negotiable**:
+   - Existing Accepted ADRs in `docs/adr/0001` through `0011` are **immutable**. AI agents must **never** edit, delete, or renumber them, and must **never** use conflicting 3-digit `ADR-001`–`ADR-010` filenames.
+   - All new ADRs must be numbered sequentially from **`0012` onward** under `docs/adr/`. If an accepted decision changes (such as moving from deployment-per-client in `ADR-0004` to Hybrid deployment), create a new superseding ADR (`0012+`).
+2. **Proposal Before Material Changes & Decision Boundaries**:
+   - Agents assist implementation; they are **not** autonomous product owners. An AI agent's selection is **never** an approved project decision.
+   - Do not invent a pilot customer, first SMB segment, ingestion source, WhatsApp provider, hosting vendor, consent process, retention period, or deployment topology.
+   - For material changes (architecture, schema, tenant isolation, provider, deployment, auth, billing, or scope), present problem, current state, bounded proposal, files, alternatives, security/migration implications, tests, and risks, and wait for human approval.
+
+---
+
+## 8. Pull Request & Commit Rules
 
 1. **Branching**:
    - Always branch from `main`.

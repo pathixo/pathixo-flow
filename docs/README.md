@@ -7,9 +7,11 @@ Start here. Everything an engineer needs to build, run, or debug the system live
 | Document | Answers |
 | --- | --- |
 | [`../README.md`](../README.md) | What this is, and how to run it in under ten minutes |
-| [`PRD.md`](PRD.md) | Why we are building it, for whom, and what is explicitly out of scope |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the system is shaped and how data flows |
-| [`adr/`](adr/README.md) | Why specific technical decisions were made |
+| [`STRATEGY.md`](STRATEGY.md) | Product strategy, target SMB segments, maturity path, and commercial model |
+| [`PRD.md`](PRD.md) | MVP objective, P0/P1/P2 requirements, and acceptance criteria |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | System shape, hybrid deployment, idempotency, and data flow |
+| [`OPEN_DECISIONS.md`](OPEN_DECISIONS.md) | P0/P1/Commercial open decisions and ADR backlog (`0001`–`0011` + `0012+`) |
+| [`adr/`](adr/README.md) | Why specific technical decisions were made (immutable ADRs) |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | How to branch, test, and open a pull request |
 | [`runbooks/`](runbooks/README.md) | What to do when something breaks |
 
@@ -17,12 +19,15 @@ Start here. Everything an engineer needs to build, run, or debug the system live
 
 | Document | Purpose |
 | --- | --- |
-| [`TECHNICAL_SPECIFICATION.md`](TECHNICAL_SPECIFICATION.md) | Detailed system specification |
-| [`DESIGN.md`](DESIGN.md) | Data model, provider interfaces, package specifications |
+| [`TECHNICAL_SPECIFICATION.md`](TECHNICAL_SPECIFICATION.md) | Proposed domain entities, provider interfaces, and shared package contracts |
+| [`METRICS.md`](METRICS.md) | North Star metric, KPI groups, measurement rules, and cadence |
+| [`DESIGN.md`](DESIGN.md) | Dual-theme design system, component standards, and console specifications |
 | [`COMPONENTS.md`](COMPONENTS.md) | Component inventory for `@pathixo/ui` |
 | [`ACCESSIBILITY_AUDIT.md`](ACCESSIBILITY_AUDIT.md) | Accessibility findings and remediation status |
 | [`RULES.md`](RULES.md) | Engineering rules and constraints |
-| [`SCOPE.md`](SCOPE.md) | MVP inclusions, post-MVP work, exclusions |
+| [`SCOPE.md`](SCOPE.md) | MVP inclusions, P1/P2 work, and explicit exclusions |
+| [`TASKS.md`](TASKS.md) | Engineering task checklist aligned with `v2.0` and `v3.0` |
+| [`audits/REPOSITORY_AUDIT_2026-12-06.md`](audits/REPOSITORY_AUDIT_2026-12-06.md) | Verified repository, CI/security, and doc-drift audit |
 | [`API.md`](API.md) | API surface and generation contract |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | What changed per release |
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones and delivery phases |

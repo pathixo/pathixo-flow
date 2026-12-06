@@ -1,89 +1,75 @@
-# Pathixo Flow - System Architecture
+# Pathixo Flow — System Architecture & Principles
 
-## 1. Architectural Overview & Topology
+## 1. Intended Stack & Current Verification Status
 
-Pathixo Flow is architected as a modular monorepo containing independently deployable applications and shared infrastructure packages:
-
-```mermaid
-graph TD
-    ClientCRM[Client Business Systems / Triggers] -->|Webhooks / API| Ingress[Ingress & Webhook Verification]
-
-    subgraph Applications Layer (Independently Deployable)
-        Ingress -->|Verify & Enqueue| WA[apps/whatsapp-automation]
-        Ingress -->|Verify & Enqueue| EM[apps/email-automation]
-    end
-
-    subgraph Shared Platform Core (packages/)
-        WA --> Contracts[packages/automation-contracts]
-        EM --> Contracts
-        WA --> Queue[packages/queue & retry]
-        EM --> Queue
-        WA --> Config[packages/configuration]
-        EM --> Config
-        WA --> Billing[packages/billing-core]
-        EM --> Billing
-        WA --> Obs[packages/observability]
-        EM --> Obs
-    end
-
-    subgraph External Infrastructure
-        WA -->|Meta Cloud API / BSP| MetaAPI[(Meta WhatsApp Business Platform)]
-        EM -->|SMTP / API| EmailAPI[(Amazon SES / Resend)]
-        Queue --> Redis[(Redis Queue)]
-        Billing --> Postgres[(PostgreSQL DB)]
-    end
-```
+Intended foundation — **verify against repository state before changing** (do not replace technologies without a concrete reason and approved ADR):
+- **Runtime / Monorepo:** Node.js / TypeScript and `pnpm` workspaces (**Implemented** for `apps/web`, `packages/ui`, `packages/design-tokens`).
+- **Web Console:** Next.js 15 App Router (**Implemented** as `(marketing)` + `(app)` fixture shell).
+- **Persistence:** PostgreSQL (**Intended** per [`ADR-0002`](adr/0002-postgresql-persistence.md); Drizzle ORM if confirmed — **not yet implemented**).
+- **Async Queue:** Redis / BullMQ (**Intended** per [`ADR-0003`](adr/0003-redis-bullmq-queue.md) — **not yet implemented**).
+- **Packaging:** Docker for repeatable deployment (**Intended** — **not yet implemented**).
+- **Messaging:** Decoupled provider adapters (**Intended** — **not yet implemented**).
 
 ---
 
-## 2. Key Architecture Principles
+## 2. Architecture Principles
 
-1. **Independent Runtimes**: WhatsApp and Email services run as separate Node.js container processes. A failure or deployment in one never affects the other.
-2. **Asynchronous Decoupling**: Inbound webhooks are validated and enqueued to Redis within 2 seconds; heavy processing and outbound dispatches are handled asynchronously by background workers.
-3. **Persistent Idempotency**:
-   - Inbound: Webhook event IDs are checked in Redis/Postgres before processing.
-   - Outbound: Outbound message dispatches generate deterministic idempotency keys before invoking external provider APIs.
-4. **Client-Level Isolation**:
-   - Each client deployment runs in an isolated container/namespace with dedicated credentials.
-   - All database queries and usage records enforce mandatory `clientId` scoping.
-5. **Decoupled Provider Adapters**:
-   - Business workflows interact with `WhatsAppProvider` and `EmailProvider` interfaces, ensuring switching between direct Meta Cloud API and BSPs (or SES and Resend) requires zero workflow code modification.
+### Modular Boundaries
+Organize by domain/capability and keep domain logic independent of provider details. Candidate domains: client/deployment config, lead intake, workflow execution, messaging, queue/retry, usage/billing, observability/audit, operations UI. These are conceptual boundaries, not instructions to create a package for every noun.
+
+### Monorepo and Runtimes
+A monorepo does not mean one runtime. Keep WhatsApp and email deployment boundaries explicit where appropriate. Share contracts and genuinely reusable infrastructure. Avoid distributed microservices without concrete scaling, runtime, security, or team-boundary reasons.
+
+### Client Isolation & Hybrid Deployment
+- Resolve and authorize client context at ingress; enforce scoping in service and repository boundaries. Never trust an external client ID without verification. Isolate credentials and test negative access paths across APIs, queues, caches, logs, and exports.
+- **Hybrid Deployment:** Choose shared or dedicated deployment per client. Do not build a full deployment control plane prematurely. Document runtime, database isolation, queue/cache, secrets, network, backups, monitoring, upgrades, rollback, and cost allocation for each supported profile (pending superseding ADR `0012` replacing [`ADR-0004`](adr/0004-client-isolation.md)).
+
+### Idempotency
+Assume external events and callbacks can duplicate, jobs can retry, and workers can crash after provider acceptance but before local acknowledgement. Use stable idempotency keys and explicit state transitions. Design for ambiguous provider outcomes. Do not claim exactly-once delivery without proof; aim for **effectively-once business effects**.
+
+### Financial Ledger
+Usage events are auditable financial records. Separate **event identity** from **pricing**. Resolve a versioned, date-effective rate card and preserve pricing basis at event time. Do not silently rewrite historical charges; use auditable adjustment/reversal records.
+
+### Provider Adapters
+Keep provider mapping behind adapters. Define internal contracts for dispatch, status events, errors, and usage. Classify retryable, non-retryable, and ambiguous outcomes. Use fakes and contract tests.
+
+### Internal Operations Console
+Initial audience: **Pathixo engineers and internal operations**. Prioritize execution search/detail, failure and queue visibility, redacted configuration, usage/reconciliation, and audited operational actions. No client self-service or broad CRM in MVP.
 
 ---
 
-## 3. Data Flow & Execution Pipeline
+## 3. Target Lead-to-WhatsApp Execution Flow (Intended)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor ExternalUser as Recipient / Provider
-    participant Ingress as Webhook Ingress
-    participant Queue as Redis Job Queue
-    participant Worker as Background Worker
-    participant Ledger as Billing Ledger Core
-    participant Provider as Provider API (Meta/SES)
+    actor Source as Approved Lead Source
+    participant Ingress as Lead / Webhook Ingress
+    participant DB as PostgreSQL (Lead & State)
+    participant Queue as Redis / BullMQ
+    participant Worker as Execution Worker
+    participant Adapter as WhatsApp Adapter
+    participant Ledger as Usage Ledger
 
-    ExternalUser->>Ingress: Inbound Webhook Event
-    Ingress->>Ingress: Verify Signature & Schema
-    Ingress->>Queue: Enqueue Validated Event (Attach Correlation ID)
-    Ingress-->>ExternalUser: 200 OK (< 2s)
-    
+    Source->>Ingress: Inbound Lead / Event
+    Ingress->>Ingress: Validate Payload & Resolve Client
+    Ingress->>DB: Deduplicate & Persist Lead (Idempotency Key)
+    Ingress->>Queue: Enqueue Execution (Correlation ID)
+    Ingress-->>Source: 202 / 200 OK (< 2s p95)
+
     Queue->>Worker: Dequeue Job
-    Worker->>Worker: Check Idempotency Key
-    Worker->>Worker: Validate Consent & Template Params
-    Worker->>Provider: Dispatch Message via Provider Adapter
-    Provider-->>Worker: Dispatch Confirmation & Provider Message ID
-    
-    Worker->>Ledger: Record Immutable UsageEvent (Client ID, Market, Category, Rate)
-    Worker->>Worker: Update Workflow State
+    Worker->>Worker: Evaluate Rules, Consent & Template
+    Worker->>Adapter: Dispatch WhatsApp Message
+    Adapter-->>Worker: Provider Message ID / Outcome
+    Worker->>DB: Update Execution & Delivery State
+    Worker->>Ledger: Record Immutable UsageEvent (Rate Card Basis)
 ```
 
 ---
 
-## 4. Failure Classification & Retry Topology
+## 4. Data Model, C4 & Governance
 
-| Failure Type | Examples | Strategy |
-| :--- | :--- | :--- |
-| **Transient** | Network timeout, Meta 500 error, provider rate limiting (429) | Bounded exponential backoff with jitter (max 5 attempts). |
-| **Permanent** | Invalid recipient number, unapproved template, authorization failure (401/403) | Immediate terminal failure; alert operator; do not retry. |
-| **Dead-Letter** | Exhausted transient retries | Move to Dead-Letter Queue (DLQ) with sanitized payload and failure reason for manual inspection. |
+- **Data Model:** Existing documented entities include `Client`, `ClientDeployment`, `Contract`, `UsageEvent`, `CostEntry`, `WorkflowDefinition`, `WorkflowExecution`, `Job`, `MessageRecord`, and `RateCard` (see [`TECHNICAL_SPECIFICATION.md`](TECHNICAL_SPECIFICATION.md)). **Inspect current schema and obtain human approval before adding lead/consent entities.** For every entity, define identity, tenant ownership, lifecycle, retention, audit needs, sensitivity, and billing/idempotency role.
+- **C4 & Contracts:** Maintain C1 context and C2 containers first (representing actual code/deployment, not aspirations). Use OpenAPI for HTTP APIs ([`API.md`](API.md)) and versioned schemas for events/jobs.
+- **ADR Policy:** Record decisions in [`docs/adr/`](adr/README.md) (`0001`–`0011` immutable; new ADRs `0012+`). Never label proposals as approved decisions.
+- **Material Changes:** Inspect current implementation, identify the concrete problem, compare options, explain operational/security/cost/migration consequences, propose an ADR, and seek human approval before changing scope, schema, tenancy, provider, deployment, or security posture.
