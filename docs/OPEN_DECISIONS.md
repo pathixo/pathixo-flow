@@ -1,0 +1,93 @@
+# Pathixo Flow — Open Decisions and ADR Backlog
+
+**Version:** 1.0  
+**Date:** 2026-12-05 (reconciled against `docs/adr/` 2026-12-06)
+
+---
+
+## 1. Established Decisions
+
+- Internal-first delivery platform; accessible internal operations next; evaluate client-facing SaaS only later.
+- Target SMB market (priority segments: coaching institutes/education, schools, real estate, retail, e-commerce).
+- First workflow: **WhatsApp lead capture and follow-up** (Email deferred to P1).
+- **Hybrid deployment** selected per client (proposed superseding ADR `0012` required to replace `ADR-0004`).
+- Initial console audience: Pathixo engineers and internal operations.
+- Initial planning horizon: 30-day pilot cycle (`v3.0`).
+- `pnpm` monorepo; WhatsApp and email retain independent deployment boundaries where appropriate.
+
+---
+
+## 2. P0 Open Decisions (Pending Human Approval)
+
+1. Which SMB segment is the first pilot?
+2. Is a pilot customer accessible now?
+3. What is the first lead ingestion source?
+4. Which WhatsApp provider and account model?
+5. Who owns the WhatsApp Business account and provider charges?
+6. What lead fields are required?
+7. How are consent and opt-out captured?
+8. What are follow-up timing, working hours, and escalation rules?
+9. Are inbound WhatsApp replies in MVP?
+10. Is lead assignment to staff required?
+
+---
+
+## 3. P1 Open Decisions
+
+- Hosting provider and region (currently blocks `docs/runbooks/deploy-web.md` and `rollback-web.md`).
+- Shared vs. dedicated topology for the first pilot.
+- Database, queue, and backup ownership per deployment.
+- Secret manager and credential rotation tooling.
+- Authentication and internal role matrix (including `(app)` auth guard & `(auth)` route group `#18`).
+- Data retention, deletion, and export policy.
+- Support hours and incident response SLAs.
+- Deployment and rollback strategy.
+- Webhook verification and replay protection details.
+- Whether email is needed in the first 30-day cycle (currently deferred to P1).
+
+---
+
+## 4. Commercial Open Decisions
+
+- Implementation pricing
+- Recurring operations fee
+- Provider usage pass-through / markup
+- Support and service levels
+- Data / account ownership in contracts
+- Tax and invoicing treatment (with qualified finance support)
+
+---
+
+## 5. Pending PRs & Console Triage (In-Waiting)
+
+- **PR `#56`** (`docs/reconcile-m0-m5-milestones`) — stale branch from 2026-11-09; conflicts with `main`.
+- **PR `#72`** (`feat/logo-marquee`) — marketing landing page logo marquee.
+- **PR `#73`** (`dark-toggle`) — Light/Dark/System theme toggle in workspace settings.
+
+---
+
+## 6. ADR Backlog & Immutable Numbering Mapping
+
+> [!IMPORTANT]
+> **Permanent Constraint:** Existing Accepted ADRs [`0001`–`0011`](adr/README.md) are **immutable** and **must never be edited or renumbered** by any engineer or AI agent. All new ADRs **must** continue sequentially from **`0012` onward**.
+
+| Backlog Topic | Existing Repo ADR | Status / Action Needed |
+| :--- | :--- | :--- |
+| Monorepo / runtime boundaries | [`0001`](adr/0001-typescript-pnpm-workspaces.md), [`0010`](adr/0010-pnpm-workspaces-without-turborepo.md) | **Accepted** — verify alignment with future worker boundaries |
+| PostgreSQL / ORM | [`0002`](adr/0002-postgresql-persistence.md) | **Accepted (ORM open)** — write `0013+` to lock ORM before first migration |
+| Queue / retry semantics | [`0003`](adr/0003-redis-bullmq-queue.md) | **Accepted** — verify implementation when scaffolded |
+| Client isolation / hybrid deployment profiles | [`0004`](adr/0004-client-isolation.md) | **Conflict** — `0004` is deployment-per-client only; propose **`0012-hybrid-client-deployment-profiles.md`** to supersede `0004` |
+| Initial provider strategy | [`0005`](adr/0005-initial-provider-strategy.md) | **Accepted** — verify against P0 WhatsApp provider decision; write `0013+` if adapter/model changes |
+| Web surface, tokens, Radix, route groups, docs | [`0006`–`0011`](adr/README.md) | **Accepted** (2026-12-04) — preserve immutable |
+| Usage ledger / rate cards | *New (`0013+`)* | **Open** — record event vs. pricing separation & adjustment/reversal rules |
+| WhatsApp provider adapter & account model | *New (`0014+`)* | **Open** — pending P0 decisions #4 and #5 |
+| Authentication & internal RBAC | *New (`0015+`)* | **Open** — required before `(app)` handles real data or `(auth)` ships |
+| Lead ingestion & idempotency | *New (`0016+`)* | **Open** — pending P0 decisions #3, #6, #7 |
+| Lead retention & privacy | *New (`0017+`)* | **Open** — pending P1 retention/deletion policy |
+| Observability & audit | *New (`0018+`)* | **Open** — verify structured logging, correlation IDs, audit trail |
+
+---
+
+## 7. Decision Protocol
+
+Every decision record must capture: ID, context, options, evidence, decision/rationale, consequences/risks, owner/date, and required docs/ADR. **An AI agent's selection is not an approved project decision.**
