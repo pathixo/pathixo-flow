@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `.github/pull_request_template.md`: affected-component list now reflects real packages; added documentation checklist.
 
 ### Added
-- **Web error boundaries** (`apps/web/app`): a restrained dark `not-found.tsx` for unmatched routes and a generic `error.tsx` recovery boundary with a reset affordance. Error messages and digests are only rendered outside production.
+- **Web error boundaries** (`apps/web/app`): a restrained dark `not-found.tsx` for unmatched public routes, a console-scoped 404 (via `workspace/not-found.tsx` and a `workspace/[...rest]` catch-all) that keeps unknown workspace URLs inside the light console shell, and a generic `error.tsx` recovery boundary with a reset affordance. Error messages and digests are only rendered outside production.
 
 ### Fixed
 - **Design token utilities** (`apps/web/app/globals.css`): removed Tailwind v3 `<alpha-value>` placeholders, which compiled to invalid CSS under Tailwind v4 and left token utilities such as `bg-canvas`, `text-text-primary`, and `bg-brand` unstyled.
