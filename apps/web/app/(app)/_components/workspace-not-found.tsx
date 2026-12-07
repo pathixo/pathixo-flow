@@ -10,7 +10,7 @@ export function WorkspaceNotFound() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-text-muted">
+        <p className="font-mono text-xs uppercase tracking-widest text-text-secondary">
           404
         </p>
         <h1 className="mt-2 text-xl font-semibold tracking-tight text-text-primary">

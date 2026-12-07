@@ -2,25 +2,25 @@
 @import "@pathixo/design-tokens/css";
 
 @theme inline {
-  --color-canvas: rgb(var(--color-canvas));
-  --color-surface: rgb(var(--color-surface));
-  --color-surface-subtle: rgb(var(--color-surface-subtle));
-  --color-surface-elevated: rgb(var(--color-surface-elevated));
-  --color-border: rgb(var(--color-border));
-  --color-border-subtle: rgb(var(--color-border-subtle));
-  --color-text-primary: rgb(var(--color-text-primary));
-  --color-text-secondary: rgb(var(--color-text-secondary));
-  --color-text-muted: rgb(var(--color-text-muted));
-  --color-scrim: rgb(var(--color-scrim));
-  --color-brand: rgb(var(--color-brand));
-  --color-brand-hover: rgb(var(--color-brand-hover));
-  --color-brand-subtle: rgb(var(--color-brand-subtle));
-  --color-success: rgb(var(--color-success));
-  --color-success-bg: rgb(var(--color-success-bg));
-  --color-warning: rgb(var(--color-warning));
-  --color-warning-bg: rgb(var(--color-warning-bg));
-  --color-danger: rgb(var(--color-danger));
-  --color-danger-bg: rgb(var(--color-danger-bg));
+  --color-canvas: var(--token-canvas);
+  --color-surface: var(--token-surface);
+  --color-surface-subtle: var(--token-surface-subtle);
+  --color-surface-elevated: var(--token-surface-elevated);
+  --color-border: var(--token-border);
+  --color-border-subtle: var(--token-border-subtle);
+  --color-text-primary: var(--token-text-primary);
+  --color-text-secondary: var(--token-text-secondary);
+  --color-text-muted: var(--token-text-muted);
+  --color-scrim: var(--token-scrim);
+  --color-brand: var(--token-brand);
+  --color-brand-hover: var(--token-brand-hover);
+  --color-brand-subtle: var(--token-brand-subtle);
+  --color-success: var(--token-success);
+  --color-success-bg: var(--token-success-bg);
+  --color-warning: var(--token-warning);
+  --color-warning-bg: var(--token-warning-bg);
+  --color-danger: var(--token-danger);
+  --color-danger-bg: var(--token-danger-bg);
 
   --radius-sm: var(--radius-sm, 2px);
   --radius-md: var(--radius-md, 4px);
@@ -31,7 +31,14 @@
 }
 
 html, body {
-  background-color: rgb(var(--color-canvas));
-  color: rgb(var(--color-text-primary));
+  background-color: var(--token-canvas);
+  color: var(--token-text-primary);
 }
 
+[data-theme="dark"] input:-webkit-autofill,
+[data-theme="dark"] input:-webkit-autofill:hover,
+[data-theme="dark"] input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F5F5F5;
+  -webkit-box-shadow: 0 0 0 1000px #15171A inset;
+  transition: background-color 5000s ease-in-out 0s;
+}

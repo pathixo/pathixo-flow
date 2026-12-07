@@ -20,10 +20,10 @@ export default function NotFound() {
       className="dark flex min-h-screen flex-col items-center justify-center bg-canvas px-6 py-16 text-text-primary antialiased"
     >
       <div className="w-full max-w-md">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-text-muted">
+        <p className="font-mono text-xs uppercase tracking-widest text-text-secondary">
           404
         </p>
-        <h1 className="mt-4 text-[32px] font-semibold leading-[38px] tracking-[-0.02em] text-text-primary">
+        <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-text-primary">
           Page not found
         </h1>
         <p className="mt-3 text-sm leading-5 text-text-secondary">
