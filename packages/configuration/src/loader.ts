@@ -49,5 +49,5 @@ export function loadConfig<T extends z.ZodTypeAny>(
     throw new ConfigValidationError(issues);
   }
 
-  return Object.freeze(parsed.data) as Readonly<z.infer<T>>;
+  return Object.freeze(parsed.data);
 }

@@ -18,7 +18,7 @@ export function redactUrlPassword(value: string): string {
     parsed.password = URL_PASSWORD_SENTINEL;
     return parsed.toString().replace(URL_PASSWORD_SENTINEL, '[REDACTED]');
   } catch {
-    return value;
+    return value.replace(/([a-z][a-z0-9+.-]*:\/\/[^:/@\s]*:)[^@\s]+(@)/gi, '$1[REDACTED]$2');
   }
 }
 

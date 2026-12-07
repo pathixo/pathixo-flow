@@ -2,11 +2,11 @@ import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
   ConfigValidationError,
   baseEnvSchema,
   databaseEnvSchema,
-  emailEnvSchema,
   formatSafeConfig,
   isSensitiveKey,
   loadConfig,
@@ -14,7 +14,6 @@ import {
   redactConfig,
   redactUrlPassword,
   redisEnvSchema,
-  whatsappEnvSchema,
 } from '../index';
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -37,14 +36,18 @@ describe('@pathixo/configuration', () => {
   });
 
   it('throws ConfigValidationError with per-key issues and never leaks secret values', () => {
-    const schema = mergeScopes(baseEnvSchema, whatsappEnvSchema);
+    const customSchema = z.object({
+      API_SECRET: z.string().trim().min(1),
+      SERVICE_TOKEN: z.string().trim().min(1),
+    });
+    const schema = mergeScopes(baseEnvSchema, customSchema);
     const secretVal = 'super-secret-value-never-in-errors';
 
     let caught: unknown;
     try {
       loadConfig(schema, {
         env: {
-          META_APP_SECRET: secretVal,
+          API_SECRET: secretVal,
         },
       });
     } catch (err) {
@@ -54,9 +57,7 @@ describe('@pathixo/configuration', () => {
     expect(caught).toBeInstanceOf(ConfigValidationError);
     const err = caught as ConfigValidationError;
     const keys = err.issues.map((i) => i.key);
-    expect(keys).toContain('META_VERIFY_TOKEN');
-    expect(keys).toContain('META_ACCESS_TOKEN');
-    expect(keys).toContain('META_PHONE_NUMBER_ID');
+    expect(keys).toContain('SERVICE_TOKEN');
     expect(err.message).not.toContain(secretVal);
   });
 
@@ -113,31 +114,46 @@ describe('@pathixo/configuration', () => {
     expect(redactUrlPassword('postgres://user@localhost:5432/db')).toBe(
       'postgres://user@localhost:5432/db'
     );
+    expect(redactUrlPassword('postgres://admin:s3cr3tPass@bad host:5432/db')).toBe(
+      'postgres://admin:[REDACTED]@bad host:5432/db'
+    );
   });
 
-  it('composes refined emailEnvSchema with base and database scopes', () => {
-    const schema = mergeScopes(baseEnvSchema, databaseEnvSchema, emailEnvSchema);
+  it('composes refined custom scopes with base and database scopes', () => {
+    const refinedScope = z
+      .object({
+        SERVICE_MODE: z.enum(['local', 'remote']),
+        REMOTE_TOKEN: z.string().trim().optional(),
+      })
+      .superRefine((data, ctx) => {
+        if (data.SERVICE_MODE === 'remote' && !data.REMOTE_TOKEN) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['REMOTE_TOKEN'],
+            message: 'REMOTE_TOKEN is required when SERVICE_MODE is "remote".',
+          });
+        }
+      });
+    const schema = mergeScopes(baseEnvSchema, databaseEnvSchema, refinedScope);
 
     expect(() =>
       loadConfig(schema, {
         env: {
           DATABASE_URL: 'postgresql://user:pass@localhost:5432/pathixo',
-          EMAIL_PROVIDER: 'resend',
-          EMAIL_FROM_ADDRESS: 'ops@pathixo.com',
+          SERVICE_MODE: 'remote',
         },
       })
     ).toThrowError(ConfigValidationError);
 
-    const validResend = loadConfig(schema, {
+    const valid = loadConfig(schema, {
       env: {
         DATABASE_URL: 'postgresql://user:pass@localhost:5432/pathixo',
-        EMAIL_PROVIDER: 'resend',
-        EMAIL_FROM_ADDRESS: 'ops@pathixo.com',
-        RESEND_API_KEY: 'mock_resend_fixture_value',
+        SERVICE_MODE: 'remote',
+        REMOTE_TOKEN: 'mock_token_fixture_value',
       },
     });
-    expect(validResend.EMAIL_PROVIDER).toBe('resend');
-    expect(validResend.RESEND_API_KEY).toBe('mock_resend_fixture_value');
+    expect(valid.SERVICE_MODE).toBe('remote');
+    expect(valid.REMOTE_TOKEN).toBe('mock_token_fixture_value');
   });
 
   it('demo consumer halts with exit code 1 on unset env and boots silently on valid env', () => {

@@ -1,9 +1,9 @@
 /**
  * @pathixo/configuration
  *
- * Compose multiple config scopes (including refined ZodEffects scopes) using `mergeScopes`:
+ * Compose multiple config scopes using `mergeScopes`:
  * ```ts
- * const env = loadConfig(mergeScopes(baseEnvSchema, databaseEnvSchema, emailEnvSchema));
+ * const env = loadConfig(mergeScopes(baseEnvSchema, databaseEnvSchema, redisEnvSchema));
  * ```
  */
 export {
@@ -13,11 +13,4 @@ export {
   type LoadConfigOptions,
 } from './loader';
 export { formatSafeConfig, isSensitiveKey, redactConfig, redactUrlPassword } from './redaction';
-export {
-  baseEnvSchema,
-  databaseEnvSchema,
-  emailEnvSchema,
-  mergeScopes,
-  redisEnvSchema,
-  whatsappEnvSchema,
-} from './scopes';
+export { baseEnvSchema, databaseEnvSchema, mergeScopes, redisEnvSchema } from './scopes';
