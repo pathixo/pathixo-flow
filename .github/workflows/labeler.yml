@@ -16,8 +16,8 @@ name: PR Labeler
 # decision onto linking PRs, so labels and burndown views never disagree.
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  pull_request:
+    types: [opened, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -115,10 +115,9 @@ jobs:
                   issue_number: num,
                 });
                 if (!issue.milestone) continue;
-                titleToLabel = (issue.milestone.title.match(/^\s*M[0-5]/) || [])[0];
-                if (!titleToLabel) continue;
-                titleToLabel = titleToLabel.toLowerCase();
                 milestoneNumber = issue.milestone.number;
+                const mMatch = issue.milestone.title.match(/^\s*M[0-5]/);
+                titleToLabel = mMatch ? mMatch[0].toLowerCase() : null;
                 break;
               } catch (err) {
                 core.warning(`Could not read issue #${num}: ${err.message}`);
@@ -126,21 +125,23 @@ jobs:
             }
 
             if (!milestoneNumber) {
-              core.info('No linked issue with an M0-M5 milestone; no milestone label applied.');
+              core.info('No linked issue with a milestone; no milestone synced.');
               return;
             }
 
-            // Apply the milestone label family exclusively, then set the PR
-            // milestone itself (write access via the issues API; PRs are issues).
+            // Apply the milestone label family exclusively when M0-M5 applies,
+            // then set the PR milestone itself (write access via the issues API).
             for (const name of EXCLUSIVE_GROUPS.milestone) {
               if (name !== titleToLabel) await removeLabel(name);
             }
-            await github.rest.issues.addLabels({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: pr.number,
-              labels: [titleToLabel],
-            });
+            if (titleToLabel) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                labels: [titleToLabel],
+              });
+            }
 
             const prMilestone = pr.milestone ? pr.milestone.number : null;
             if (prMilestone !== milestoneNumber) {
