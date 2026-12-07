@@ -47,12 +47,12 @@ export default function LoginPage() {
   };
 
   return (
-    <Card className="border-[#25272B] bg-[#101113] shadow-none">
+    <Card className="shadow-none">
       <CardHeader className="space-y-1">
-        <CardTitle as="h1" className="text-xl font-semibold tracking-tight text-white">
+        <CardTitle as="h1" className="text-xl font-semibold tracking-tight text-text-primary">
           Sign in to Flow
         </CardTitle>
-        <CardDescription className="text-sm text-[#A0A2A8]">
+        <CardDescription className="text-sm text-text-secondary">
           Enter your credentials to open the Pathixo Flow console.
         </CardDescription>
       </CardHeader>
@@ -83,7 +83,7 @@ export default function LoginPage() {
             labelRight={
               <Link
                 href="/forgot-password"
-                className="text-xs font-medium text-[#D9774F] hover:text-[#E58B65] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9774F]"
+                className="text-xs font-medium text-brand hover:text-brand-hover hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 Forgot password?
               </Link>
@@ -107,19 +107,16 @@ export default function LoginPage() {
             </label>
           </div>
 
-          <Button
-            type="submit"
-            className="w-full bg-white text-[#08090A] hover:bg-neutral-200 font-semibold"
-          >
+          <Button type="submit" variant="primary" className="w-full">
             Sign in to workspace
           </Button>
         </form>
 
-        <div className="border-t border-[#1E2024] pt-4 text-center text-xs text-[#A0A2A8]">
+        <div className="border-t border-border-subtle pt-4 text-center text-xs text-text-secondary">
           Need an account?{' '}
           <Link
             href="/signup"
-            className="font-medium text-[#D9774F] hover:text-[#E58B65] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9774F]"
+            className="font-medium text-brand hover:text-brand-hover hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Create account
           </Link>
