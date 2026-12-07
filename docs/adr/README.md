@@ -28,12 +28,13 @@ One file per decision. This index is the only mutable part of the directory.
 | [0009](0009-route-group-segregation.md) | Route-Group Segregation in `apps/web` | Accepted (partial) |
 | [0010](0010-pnpm-workspaces-without-turborepo.md) | pnpm Workspaces Without a Build Orchestrator | Accepted |
 | [0011](0011-documentation-as-code.md) | Documentation as Code | Accepted |
+| [0014](0014-fastify-backend-runtime-and-drizzle-orm.md) | Fastify Backend Runtime, Drizzle ORM, and Shared Persistence Package | Accepted |
 
 ## Open decisions
 
 | Topic | Why it is open | Blocking |
 | --- | --- | --- |
-| ORM for PostgreSQL | ADR-0002 names Drizzle "or Prisma" without choosing | First migration |
+| ORM for PostgreSQL | Resolved in [ADR-0014](0014-fastify-backend-runtime-and-drizzle-orm.md) (Drizzle ORM) | None |
 | Hosting target for `apps/web` | No deploy workflow or platform config exists | `docs/runbooks/deploy-web.md` |
 | Release versioning scheme | Root `package.json` says `2.0.0`; `CHANGELOG.md` tops out at `0.2.0` | First tagged release |
 
