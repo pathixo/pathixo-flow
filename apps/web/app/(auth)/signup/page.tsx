@@ -25,8 +25,10 @@ export default function SignupPage() {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [errors, setErrors] = React.useState<SignupErrors>({});
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextErrors: SignupErrors = {};
 
@@ -42,21 +44,47 @@ export default function SignupPage() {
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      setFormError(null);
       return;
     }
 
     setErrors({});
-    // Temporary frontend flow until backend signup API is wired
-    router.push('/workspace');
+    setFormError(null);
+    setSubmitting(true);
+
+    try {
+      const response = await fetch('/api/v1/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), email, password }),
+      });
+
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as
+          | { error?: { message?: string } }
+          | null;
+        setFormError(
+          data?.error?.message ?? 'Unable to create account. Please try again.'
+        );
+        return;
+      }
+
+      router.push('/workspace');
+      router.refresh();
+    } catch {
+      setFormError('Network error while creating account. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <Card className="border-[#25272B] bg-[#101113] shadow-none">
+    <Card className="shadow-none">
       <CardHeader className="space-y-1">
-        <CardTitle as="h1" className="text-xl font-semibold tracking-tight text-white">
+        <CardTitle as="h1" className="text-xl font-semibold tracking-tight text-text-primary">
           Create your account
         </CardTitle>
-        <CardDescription className="text-sm text-[#A0A2A8]">
+        <CardDescription className="text-sm text-text-secondary">
           Enter your details to open the Pathixo Flow console.
         </CardDescription>
       </CardHeader>
@@ -67,7 +95,7 @@ export default function SignupPage() {
             label="Name"
             type="text"
             autoComplete="name"
-            placeholder="Rohan Jha"
+            placeholder="Alex Rivera"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -99,19 +127,30 @@ export default function SignupPage() {
             {...(errors.password ? { error: errors.password } : {})}
           />
 
+          {formError && (
+            <div
+              role="alert"
+              className="rounded-md border border-danger/30 bg-danger-bg px-3 py-2 text-xs text-danger"
+            >
+              {formError}
+            </div>
+          )}
+
           <Button
             type="submit"
-            className="w-full bg-white text-[#08090A] hover:bg-neutral-200 font-semibold"
+            variant="primary"
+            className="w-full"
+            disabled={submitting}
           >
-            Create account
+            {submitting ? 'Creating account...' : 'Create account'}
           </Button>
         </form>
 
-        <div className="border-t border-[#1E2024] pt-4 text-center text-xs text-[#A0A2A8]">
+        <div className="border-t border-border-subtle pt-4 text-center text-xs text-text-secondary">
           Already have an account?{' '}
           <Link
             href="/login"
-            className="font-medium text-[#D9774F] hover:text-[#E58B65] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9774F]"
+            className="font-medium text-brand hover:text-brand-hover hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Sign in
           </Link>

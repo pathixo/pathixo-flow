@@ -19,6 +19,7 @@
 | **`Card`** | `components/card.tsx` | Native `<div>` compound | Compound primitives (Header, Title, etc.) | Anti-card-soup; restrained 6px/8px radii |
 | **`Dialog`** | `components/dialog.tsx` | `@radix-ui/react-dialog` | Modal Dialog compound | Max width 540px, subtle backdrop blur, keyboard dismiss |
 | **`Drawer`** | `components/drawer.tsx` | `@radix-ui/react-dialog` | `side`: `'left' \| 'right'` | Max width 440px, slide transitions (≤ 200ms) |
+| **`EmptyState`** | `components/empty-state.tsx` | Native `<div>` | `icon`, `title`, `description`, `action` | Actionable empty-state guidance; supports heading hierarchy |
 | **`Separator`** | `components/separator.tsx`| Native `<div>` | `orientation`: `'horizontal' \| 'vertical'` | 1px clean rule, semantic `role="separator"` vs decorative |
 | **`Table`** | `components/table.tsx` | HTML `<table>` compound | Table, Header, Body, Row, Head, Cell | Dense `h-9`/`h-10`, `tabular-nums`, no zebra striping |
 | **`Skeleton`** | `components/skeleton.tsx`| Native `<div>` | Animated pulse container | Content-shaped layout skeleton, not blocking spinners |
@@ -590,7 +591,7 @@ All `@pathixo/ui` components strictly implement the tokens exported by `@pathixo
 | **Border** | `colors.light.border` | `#E4E7E1` | Card outlines, Separators, Table borders. |
 | **Text Primary** | `colors.light.textPrimary` | `#1D2421` | Headings, Table cell copy, Primary button text. |
 | **Text Secondary**| `colors.light.textSecondary` | `#68716B` | Meta labels, Table heads, Card descriptions. |
-| **Text Muted** | `colors.light.textMuted` | `#939B95` | Captions, disabled labels, placeholder icons. |
+| **Text Muted** | `colors.light.textMuted` | `#636B65` | Captions, disabled labels, placeholder icons. |
 | **Brand Accent** | `colors.light.brand` | `#B85C38` | Primary button background, focus rings. |
 | **Brand Hover** | `colors.light.brandHover` | `#9E4D2C` | Primary button hover state. |
 | **Success** | `colors.light.success` | `#2F7D5B` | StatusBadge active dot and success borders. |

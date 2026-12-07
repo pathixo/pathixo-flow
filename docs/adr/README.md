@@ -4,7 +4,10 @@ One file per decision. This index is the only mutable part of the directory.
 
 ## Rules
 
-1. **One decision per file**, named `NNNN-short-slug.md`, numbered sequentially. Never renumber.
+> [!IMPORTANT]
+> **Non-Negotiable Constraint for Engineers & AI Agents:** Accepted ADRs `0001`–`0011` are **immutable**. Never edit, delete, or renumber them, and never create conflicting 3-digit `ADR-001`–`ADR-010` files. All new ADRs **must** use 4-digit sequential numbering starting at **`0012` onward** (e.g., superseding `0004` with `0012-hybrid-client-deployment-profiles.md` once approved).
+
+1. **One decision per file**, named `NNNN-short-slug.md`, numbered sequentially (`0012` onward for new ADRs). Never renumber.
 2. **Accepted ADRs are immutable.** Do not edit the Decision or Consequences of an accepted record. If the decision changes, write a new ADR and mark the old one `Superseded by ADR-XXXX`.
 3. **Status is one of** `Proposed`, `Accepted`, `Superseded by ADR-XXXX`, `Deprecated`, `Rejected`.
 4. **Every architectural change ships with an ADR in the same pull request.** Package boundaries, data stores, providers, rendering strategy, and cross-cutting conventions qualify. Renaming a variable does not.

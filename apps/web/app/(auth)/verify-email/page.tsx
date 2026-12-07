@@ -31,9 +31,6 @@ export default function VerifyEmailPage() {
         <Button asChild variant="primary" className="w-full">
           <Link href="/login">Continue to sign in</Link>
         </Button>
-        <Button asChild variant="outline" className="w-full">
-          <Link href="/workspace">Open workspace</Link>
-        </Button>
       </CardContent>
     </Card>
   );

@@ -1,7 +1,9 @@
 'use client';
 
+import * as React from 'react';
 import Link from 'next/link';
-import { ChevronRight, Menu, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ChevronRight, LogOut, Menu, Search } from 'lucide-react';
 import { cn } from '@pathixo/ui';
 import { CONSOLE_NAV_ITEMS } from './console-nav';
 import { CONSOLE_FOCUS_RING } from './console-nav-links';
@@ -19,10 +21,23 @@ export function ConsoleHeader({
   onOpenMobile,
   onOpenPalette,
 }: ConsoleHeaderProps) {
+  const router = useRouter();
+  const [signingOut, setSigningOut] = React.useState(false);
+
   const currentItem =
     CONSOLE_NAV_ITEMS.filter(
       (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
     ).sort((a, b) => b.href.length - a.href.length)[0] ?? CONSOLE_NAV_ITEMS[0];
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await fetch('/api/v1/auth/logout', { method: 'POST' });
+    } finally {
+      router.push('/login');
+      router.refresh();
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 h-12 shrink-0 border-b border-border bg-surface px-4 lg:px-6 flex items-center justify-between gap-4">
@@ -84,6 +99,20 @@ export function ConsoleHeader({
         >
           OP
         </div>
+
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          aria-label="Sign out"
+          title="Sign out"
+          className={cn(
+            'flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-subtle text-text-secondary hover:text-text-primary transition-colors disabled:opacity-50',
+            CONSOLE_FOCUS_RING
+          )}
+        >
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </div>
     </header>
   );
