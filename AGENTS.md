@@ -48,17 +48,16 @@ Always adhere to the three isolated route boundaries in `apps/web/app/`:
    - Shared `MarketingContainer` and editorial header/footer layout.
    - Clean root URLs (`/`, `/product`, `/pricing`, `/contact`).
 
-2. **`(auth)`** — Public authentication flows (**Planned — not yet created**):
-   - Distraction-free, warm neutral light canvas (`#F7F7F4`).
-   - Centered card layout for `/login`, `/signup`, `/forgot-password`, `/reset-password`.
+2. **`(auth)`** — Public authentication flows (**Implemented**):
+   - Distraction-free dark layout matching the landing canvas (`#08090A`) for `/login`, `/signup`, `/forgot-password`, `/reset-password`, and `/verify-email`, wired to `/api/v1/auth/*`.
    - Must include `robots: { index: false, follow: false }` metadata protection.
 
-3. **`(app)`** — Internal operations & engineering console (**Implemented as fixture shell; auth guard pending**):
+3. **`(app)`** — Internal operations & engineering console (**Implemented as fixture shell; session guard active, RBAC pending**):
    - Operational console layout with 240px collapsible sidebar and 48px header.
-   - Accessible light theme (`#F7F7F4` canvas, `#FFFFFF` surfaces).
+   - Accessible light theme (`#F7F7F4` canvas, `#FFFFFF` surfaces) with theme toggle.
    - Initial console audience: **Pathixo engineers and internal operations** (not client self-service).
    - Routes: `/workspace`, `/workspace/whatsapp`, `/workspace/email`, `/workspace/workflows`, `/workspace/ledger`, `/workspace/operations`, `/workspace/settings`.
-   - Must include `robots: { index: false, follow: false }` metadata protection. Never wire real client data before authentication/authorization guards are implemented.
+   - Protected by `apps/web/middleware.ts` and server-side `getCurrentUser()` session validation in `(app)/layout.tsx`; internal RBAC/authorization guards remain pending. Must include `robots: { index: false, follow: false }` metadata protection, and never wire real client data before authorization/RBAC guards are implemented.
 
 ---
 

@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { isSensitiveKey, redactUrlPassword } from './redaction';
 
 export interface ConfigIssue {
   readonly key: string;
@@ -21,10 +22,20 @@ export interface LoadConfigOptions {
   readonly onError?: 'throw' | 'exit';
 }
 
-function extractIssues(error: z.ZodError): ConfigIssue[] {
+function sanitizeIssueMessage(message: string, env: Record<string, string | undefined>): string {
+  let sanitized = redactUrlPassword(message);
+  for (const [key, val] of Object.entries(env)) {
+    if (typeof val === 'string' && val.length > 0 && isSensitiveKey(key)) {
+      sanitized = sanitized.split(val).join('[REDACTED]');
+    }
+  }
+  return sanitized;
+}
+
+function extractIssues(error: z.ZodError, env: Record<string, string | undefined>): ConfigIssue[] {
   return error.issues.map((issue) => ({
     key: issue.path.length > 0 ? issue.path.join('.') : '_root',
-    message: issue.message,
+    message: sanitizeIssueMessage(issue.message, env),
   }));
 }
 
@@ -36,7 +47,7 @@ export function loadConfig<T extends z.ZodTypeAny>(
   const parsed = schema.safeParse(sourceEnv);
 
   if (!parsed.success) {
-    const issues = extractIssues(parsed.error);
+    const issues = extractIssues(parsed.error, sourceEnv);
     if (options?.onError === 'exit') {
       process.stderr.write(
         `${JSON.stringify({

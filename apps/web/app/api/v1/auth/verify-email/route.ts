@@ -12,19 +12,14 @@ export async function POST(request: NextRequest) {
   if (!parsed.ok) return parsed.response;
 
   const store = getAuthStore();
-  const consumed = await store.consumeAuthToken(
-    'email_verify',
-    hashToken(parsed.data.token)
-  );
-  if (!consumed) {
+  const verified = await store.verifyEmailWithToken(hashToken(parsed.data.token));
+  if (!verified) {
     return apiError(
       400,
       'INVALID_OR_EXPIRED_TOKEN',
       'Verification token is invalid or has expired.'
     );
   }
-
-  await store.markEmailVerified(consumed.userId);
 
   return NextResponse.json({ ok: true }, { status: 200 });
 }

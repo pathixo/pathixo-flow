@@ -38,7 +38,7 @@
 - Shared vs. dedicated topology for the first pilot.
 - Database, queue, and backup ownership per deployment.
 - Secret manager and credential rotation tooling.
-- Authentication and internal role matrix (including `(app)` auth guard & `(auth)` route group `#18`).
+- Authentication and internal role matrix (`(auth)` pages and `(app)` session guard are implemented; internal role matrix, RBAC, and real-data authorization remain pending).
 - Data retention, deletion, and export policy.
 - Support hours and incident response SLAs.
 - Deployment and rollback strategy.
@@ -79,10 +79,10 @@
 | Client isolation / hybrid deployment profiles | [`0004`](adr/0004-client-isolation.md) | **Conflict** — `0004` is deployment-per-client only; propose **`0012-hybrid-client-deployment-profiles.md`** to supersede `0004` |
 | Initial provider strategy | [`0005`](adr/0005-initial-provider-strategy.md) | **Accepted** — verify against P0 WhatsApp provider decision; write `0013+` if adapter/model changes |
 | Web surface, tokens, Radix, route groups, docs | [`0006`–`0011`](adr/README.md) | **Accepted** (2026-12-04) — preserve immutable |
-| Usage ledger / rate cards | *New (`0013+`)* | **Open** — record event vs. pricing separation & adjustment/reversal rules |
-| WhatsApp provider adapter & account model | *New (`0014+`)* | **Open** — pending P0 decisions #4 and #5 |
-| Authentication & internal RBAC | *New (`0015+`)* | **Open** — required before `(app)` handles real data or `(auth)` ships |
-| Lead ingestion & idempotency | *New (`0016+`)* | **Open** — pending P0 decisions #3, #6, #7 |
+| Usage ledger / rate cards | *New (`0016+`)* | **Open** — record event vs. pricing separation & adjustment/reversal rules |
+| WhatsApp provider adapter & account model | *New (`0013`)* | **Open** — pending P0 decisions #4 and #5 |
+| Authentication & internal RBAC | *New (`0014`)* | **Partial** — `(auth)` pages & workspace session guard implemented; role matrix & real-data authorization pending |
+| Lead ingestion & idempotency | *New (`0015`)* | **Open** — pending P0 decisions #3, #6, #7 |
 | Lead retention & privacy | *New (`0017+`)* | **Open** — pending P1 retention/deletion policy |
 | Observability & audit | *New (`0018+`)* | **Open** — verify structured logging, correlation IDs, audit trail |
 

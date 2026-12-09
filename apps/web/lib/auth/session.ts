@@ -21,20 +21,25 @@ export function getSessionCookieOptions(expiresAt: Date) {
 
 export async function issueSessionForUser(
   userId: string,
-  rememberDevice: boolean
-): Promise<{ rawToken: string; expiresAt: Date }> {
+  rememberDevice: boolean,
+  expectedPasswordHash: string
+): Promise<{ rawToken: string; expiresAt: Date } | null> {
   const rawToken = generateOpaqueToken(32);
   const tokenHash = hashToken(rawToken);
   const ttlMs = rememberDevice ? REMEMBER_SESSION_TTL_MS : DEFAULT_SESSION_TTL_MS;
   const expiresAt = new Date(Date.now() + ttlMs);
 
   const store = getAuthStore();
-  await store.createSession({
+  const created = await store.createSessionIfPasswordMatches({
     userId,
+    expectedPasswordHash,
     tokenHash,
     rememberDevice,
     expiresAt,
   });
+  if (!created) {
+    return null;
+  }
 
   return { rawToken, expiresAt };
 }
