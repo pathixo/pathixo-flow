@@ -24,8 +24,10 @@ export default function LoginPage() {
   const [password, setPassword] = React.useState('');
   const [rememberDevice, setRememberDevice] = React.useState(false);
   const [errors, setErrors] = React.useState<LoginErrors>({});
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextErrors: LoginErrors = {};
 
@@ -38,12 +40,43 @@ export default function LoginPage() {
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      setFormError(null);
       return;
     }
 
     setErrors({});
-    // Temporary frontend flow until backend POST /api/auth/login is wired
-    router.push('/workspace');
+    setFormError(null);
+    setSubmitting(true);
+
+    try {
+      const response = await fetch('/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, rememberDevice }),
+      });
+
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as
+          | { error?: { message?: string } }
+          | null;
+        setFormError(
+          data?.error?.message ?? 'Unable to sign in. Please try again.'
+        );
+        return;
+      }
+
+      const rawNext = new URLSearchParams(window.location.search).get('next');
+      const safeNext =
+        rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
+          ? rawNext
+          : '/workspace';
+      router.push(safeNext);
+      router.refresh();
+    } catch {
+      setFormError('Network error while signing in. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -107,8 +140,22 @@ export default function LoginPage() {
             </label>
           </div>
 
-          <Button type="submit" variant="primary" className="w-full">
-            Sign in to workspace
+          {formError && (
+            <div
+              role="alert"
+              className="rounded-md border border-danger/30 bg-danger-bg px-3 py-2 text-xs text-danger"
+            >
+              {formError}
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full"
+            disabled={submitting}
+          >
+            {submitting ? 'Signing in...' : 'Sign in to workspace'}
           </Button>
         </form>
 

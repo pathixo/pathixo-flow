@@ -16,15 +16,35 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = React.useState('');
   const [error, setError] = React.useState<string | undefined>();
   const [submitted, setSubmitted] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!isValidEmail(email)) {
       setError('Enter a valid work email address.');
       return;
     }
     setError(undefined);
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const response = await fetch('/api/v1/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as
+          | { error?: { message?: string } }
+          | null;
+        setError(data?.error?.message ?? 'Unable to request password reset.');
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -59,8 +79,13 @@ export default function ForgotPasswordPage() {
               onChange={(e) => setEmail(e.target.value)}
               {...(error ? { error } : {})}
             />
-            <Button type="submit" variant="primary" className="w-full">
-              Send reset link
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full"
+              disabled={submitting}
+            >
+              {submitting ? 'Sending...' : 'Send reset link'}
             </Button>
           </form>
         )}
