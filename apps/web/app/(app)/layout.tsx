@@ -38,6 +38,7 @@ export default async function AppLayout({
     <ConsoleShell
       initialCollapsed={initialCollapsed}
       initialTheme={initialTheme}
+      user={{ name: user.name, email: user.email, role: user.role }}
     >
       {children}
     </ConsoleShell>
