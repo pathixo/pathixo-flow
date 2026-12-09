@@ -57,6 +57,14 @@ export default function SignupPage() {
   const [errors, setErrors] = React.useState<SignupErrors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [nextPath, setNextPath] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const rawNext = new URLSearchParams(window.location.search).get('next');
+    if (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')) {
+      setNextPath(rawNext);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -102,7 +110,12 @@ export default function SignupPage() {
         return;
       }
 
-      router.push('/workspace');
+      const rawNext = new URLSearchParams(window.location.search).get('next');
+      const safeNext =
+        rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
+          ? rawNext
+          : '/workspace';
+      router.push(safeNext);
       router.refresh();
     } catch {
       setFormError('Network error while creating account. Please try again.');
@@ -215,7 +228,11 @@ export default function SignupPage() {
         <div className="border-t border-border-subtle pt-4 text-center text-xs text-text-secondary">
           Already have an account?{' '}
           <Link
-            href="/login"
+            href={
+              nextPath
+                ? `/login?next=${encodeURIComponent(nextPath)}`
+                : '/login'
+            }
             className="font-medium text-brand hover:text-brand-hover hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Sign in

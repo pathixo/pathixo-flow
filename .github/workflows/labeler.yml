@@ -16,8 +16,8 @@ name: PR Labeler
 # decision onto linking PRs, so labels and burndown views never disagree.
 
 on:
-  pull_request:
-    types: [opened, reopened]
+  pull_request_target:
+    types: [opened, reopened, synchronize]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}

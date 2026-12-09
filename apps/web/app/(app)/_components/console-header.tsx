@@ -23,6 +23,7 @@ export function ConsoleHeader({
 }: ConsoleHeaderProps) {
   const router = useRouter();
   const [signingOut, setSigningOut] = React.useState(false);
+  const [signOutError, setSignOutError] = React.useState<string | null>(null);
 
   const currentItem =
     CONSOLE_NAV_ITEMS.filter(
@@ -31,11 +32,19 @@ export function ConsoleHeader({
 
   const handleSignOut = async () => {
     setSigningOut(true);
+    setSignOutError(null);
     try {
-      await fetch('/api/v1/auth/logout', { method: 'POST' });
-    } finally {
+      const response = await fetch('/api/v1/auth/logout', { method: 'POST' });
+      if (!response.ok) {
+        setSignOutError('Unable to sign out. Please try again.');
+        return;
+      }
       router.push('/login');
       router.refresh();
+    } catch {
+      setSignOutError('Network error while signing out. Please try again.');
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -113,6 +122,11 @@ export function ConsoleHeader({
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
+        {signOutError && (
+          <span role="alert" className="text-xs text-danger">
+            {signOutError}
+          </span>
+        )}
       </div>
     </header>
   );

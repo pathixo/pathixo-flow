@@ -25,15 +25,15 @@ Be precise about what exists, so nobody debugs a system that was never built.
 | Area | Status |
 | --- | --- |
 | `apps/web` — `(marketing)` site | **Implemented.** Next.js 15 App Router, React 19, Tailwind v4 |
-| `apps/web` — `(app)` console shell | **Implemented (fixture-only).** `/workspace*` routes using static fixtures; auth guard pending |
-| `apps/web` — `(auth)` route group | Planned — not yet created (issue `#18`; see [ADR-0009](docs/adr/0009-route-group-segregation.md)) |
+| `apps/web` — `(app)` console shell | **Implemented (fixture-only; session guard active).** `/workspace*` routes guarded by `middleware.ts` + `getCurrentUser()`; internal RBAC pending |
+| `apps/web` — `(auth)` route group | **Implemented.** `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email` wired to `/api/v1/auth/*` |
 | `packages/ui` — component library | **Implemented.** 11 Radix/native primitives exported |
 | `packages/design-tokens` — themes | **Implemented.** CSS variables and Tailwind preset (light & dark themes) |
 | `apps/whatsapp-automation` | Planned (P0 pilot priority) — not yet created |
 | `apps/email-automation` | Deferred to P1 — not yet created |
 | Queue, billing, observability, retry packages | Planned — not yet created |
-| HTTP API & Database | None. See [`docs/API.md`](docs/API.md) |
-| Automated tests | None yet. `pnpm test` is a no-op |
+| HTTP API & Database | **Auth Implemented.** `/api/v1/auth/*` and PostgreSQL Drizzle auth schema (`users`, `sessions`, `auth_tokens`); domain APIs pending ([`docs/API.md`](docs/API.md)) |
+| Automated tests | **Implemented (Auth & Config).** Vitest suites in `apps/web` and `packages/configuration` (`pnpm test`) |
 
 ---
 

@@ -56,7 +56,7 @@ Before creating a release tag, the Release Manager or Principal Architect must v
   - Zero live international phone numbers (`+91[6-9]...`) in fixtures or documentation.
   - Zero hardcoded Meta message rates (`0.8631` or `0.1150`) in application code.
 - [ ] **Changelog Alignment**: [`CHANGELOG.md`](../CHANGELOG.md) contains an entry for the release version detailing all Added, Changed, Deprecated, Removed, Fixed, and Security notes adhering to [Keep a Changelog](https://keepachangelog.com/).
-- [ ] **Package Version Bump**: If publishing workspace packages, update version numbers in root `package.json` and affected `packages/*/package.json`.
+- [ ] **Root Version Bump**: Always update `"version"` in root `package.json` to match the release tag (including releases that do not publish workspace packages); also bump any affected `packages/*/package.json` if publishing packages.
 
 ---
 
@@ -87,10 +87,11 @@ git grep -E "EAA[A-Za-z0-9]{30,}" || true
 git grep -E "0\.8631|0\.1150" apps/ || true
 ```
 
-### Step 3: Update CHANGELOG.md & Commit
+### Step 3: Bump Root Version, Update CHANGELOG.md & Commit
 If releasing `v0.2.0`:
-1. Move items from `## [Unreleased]` into `## [0.2.0] - YYYY-MM-DD`.
-2. Commit the changelog update:
+1. Update `"version"` in root `package.json` to `"0.2.0"` (always match the release tag, including any pre-release suffix).
+2. Move items from `## [Unreleased]` into `## [0.2.0] - YYYY-MM-DD`.
+3. Commit the version and changelog updates:
    ```bash
    git add CHANGELOG.md package.json
    git commit -m "chore(release): prepare v0.2.0 release"

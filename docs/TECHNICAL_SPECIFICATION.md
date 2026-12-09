@@ -1,7 +1,7 @@
 # Pathixo Flow — Technical Specification & Domain Contracts
 
 > [!NOTE]
-> **Implementation Status:** **Proposed / Documented-Only.** No database schema, ORM migrations, queue workers, or provider adapters exist in the repository yet. Inspect current code and obtain human approval before adding or modifying schema/contracts.
+> **Implementation Status:** **Proposed / Documented-Only (Domain Schema).** PostgreSQL authentication tables (`users`, `sessions`, `auth_tokens`) already exist in `apps/web/lib/db/schema.ts`, while the domain schema (`Client`, `Lead`, `WorkflowExecution`, `UsageEvent`), queue workers, and provider adapters are not yet implemented. Inspect current code and obtain human approval before adding or modifying schema/contracts.
 
 ---
 
