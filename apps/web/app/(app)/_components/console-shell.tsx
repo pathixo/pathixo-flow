@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
-import { ConsoleSidebar } from './console-sidebar';
+import { cn } from '@pathixo/ui';
+import { ConsoleSidebar, type ConsoleUserSummary } from './console-sidebar';
 import { ConsoleHeader } from './console-header';
 import { CommandPalette } from './command-palette';
 import { CONSOLE_FOCUS_RING } from './console-nav-links';
@@ -18,16 +19,18 @@ interface ConsoleShellProps {
   children: React.ReactNode;
   initialCollapsed?: boolean;
   initialTheme?: ConsoleTheme;
+  user?: ConsoleUserSummary;
 }
 
 export function ConsoleShell({
   children,
   initialCollapsed = false,
   initialTheme = 'light',
+  user,
 }: ConsoleShellProps) {
   return (
     <ConsoleThemeProvider initialTheme={initialTheme}>
-      <ConsoleShellFrame initialCollapsed={initialCollapsed}>
+      <ConsoleShellFrame initialCollapsed={initialCollapsed} {...(user ? { user } : {})}>
         {children}
       </ConsoleShellFrame>
     </ConsoleThemeProvider>
@@ -37,9 +40,11 @@ export function ConsoleShell({
 function ConsoleShellFrame({
   children,
   initialCollapsed,
+  user,
 }: {
   children: React.ReactNode;
   initialCollapsed: boolean;
+  user?: ConsoleUserSummary;
 }) {
   const pathname = usePathname();
   const { resolvedTheme } = useConsoleTheme();
@@ -48,7 +53,6 @@ function ConsoleShellFrame({
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const isFirstRender = React.useRef(true);
 
-  // Persist sidebar preference in a cookie so SSR renders the exact width on reload
   React.useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -68,7 +72,10 @@ function ConsoleShellFrame({
   return (
     <div
       data-theme={resolvedTheme}
-      className="min-h-screen bg-canvas text-text-primary flex"
+      className={cn(
+        'min-h-screen bg-canvas text-text-primary flex',
+        resolvedTheme === 'dark' && 'dark'
+      )}
     >
       <a
         href="#main-content"
@@ -83,6 +90,7 @@ function ConsoleShellFrame({
         onToggleCollapse={handleToggleCollapse}
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
+        {...(user ? { user } : {})}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -91,6 +99,7 @@ function ConsoleShellFrame({
           mobileOpen={mobileOpen}
           onOpenMobile={() => setMobileOpen(true)}
           onOpenPalette={() => setPaletteOpen(true)}
+          {...(user ? { user } : {})}
         />
 
         <main id="main-content" className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
