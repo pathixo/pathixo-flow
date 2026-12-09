@@ -1,14 +1,19 @@
-import { PlayCircle } from 'lucide-react';
-import { WorkspacePlaceholder } from '../../_components/workspace-placeholder';
+import * as React from 'react';
+import { Skeleton } from '@pathixo/ui';
+import { ExecutionsDashboard } from './_components/executions-dashboard';
 
 export default function ExecutionsPage() {
   return (
-    <WorkspacePlaceholder
-      title="Executions"
-      subtitle="Workflow run history, correlation IDs, and delivery outcomes."
-      icon={<PlayCircle className="h-5 w-5" />}
-      emptyTitle="No live executions yet"
-      emptyDescription="End-to-end workflow execution logs and state transitions will appear here once queue workers are connected."
-    />
+    <React.Suspense
+      fallback={
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-72 w-full" />
+        </div>
+      }
+    >
+      <ExecutionsDashboard />
+    </React.Suspense>
   );
 }

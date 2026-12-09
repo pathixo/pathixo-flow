@@ -7,6 +7,7 @@ import { ConsoleSidebar, type ConsoleUserSummary } from './console-sidebar';
 import { ConsoleHeader } from './console-header';
 import { CommandPalette } from './command-palette';
 import { CONSOLE_FOCUS_RING } from './console-nav-links';
+import { ConsoleToastProvider } from './console-toast';
 import {
   ConsoleThemeProvider,
   useConsoleTheme,
@@ -30,9 +31,11 @@ export function ConsoleShell({
 }: ConsoleShellProps) {
   return (
     <ConsoleThemeProvider initialTheme={initialTheme}>
-      <ConsoleShellFrame initialCollapsed={initialCollapsed} {...(user ? { user } : {})}>
-        {children}
-      </ConsoleShellFrame>
+      <ConsoleToastProvider>
+        <ConsoleShellFrame initialCollapsed={initialCollapsed} {...(user ? { user } : {})}>
+          {children}
+        </ConsoleShellFrame>
+      </ConsoleToastProvider>
     </ConsoleThemeProvider>
   );
 }
