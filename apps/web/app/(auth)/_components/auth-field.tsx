@@ -70,7 +70,7 @@ export function AuthField({
             onClick={() => setRevealed((prev) => !prev)}
             aria-label={revealed ? 'Hide password' : 'Show password'}
             aria-pressed={revealed}
-            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-md text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             {revealed ? (
               <EyeOff className="h-4 w-4" aria-hidden="true" />
