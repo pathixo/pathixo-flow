@@ -1,3 +1,5 @@
 # Verified false positives: UI preview placeholder idempotency key (`idemp_msg_88f921a`), not a real secret.
 5493e31506ff0090103f6758c81f274eea72d331:apps/web/components/preview/preview-simulator.tsx:generic-api-key:130
 ce3ece57ad2a5938c4e7d8d7d8ae731c3f98b567:apps/web/components/preview/stages/worker-stage.tsx:generic-api-key:17
+# Verified false positive: dummy test fixture in pre-existing configuration test commit history.
+361cd40a567716d8580faf156ceffee1dfd2391f:packages/configuration/src/__tests__/configuration.test.ts:generic-api-key:93
