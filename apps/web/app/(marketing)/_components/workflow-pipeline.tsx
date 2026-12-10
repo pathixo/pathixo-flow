@@ -7,6 +7,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { MarketingContainer } from './marketing-container';
+import { MARKETING_FOCUS_RING } from './nav-links';
 
 export function WorkflowPipeline() {
   return (
@@ -31,7 +32,7 @@ export function WorkflowPipeline() {
             <div className="pt-2">
               <a
                 href="#integrations"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-neutral-300 transition-colors"
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-neutral-300 transition-colors rounded ${MARKETING_FOCUS_RING}`}
               >
                 Explore workflows
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -53,7 +54,7 @@ export function WorkflowPipeline() {
                 </div>
 
                 {/* Arrow */}
-                <div className="hidden md:flex text-[#747780]">
+                <div className="hidden md:flex text-[#8A8D96]">
                   <ArrowRight className="h-4 w-4" />
                 </div>
 
@@ -67,7 +68,7 @@ export function WorkflowPipeline() {
                 </div>
 
                 {/* Arrow */}
-                <div className="hidden md:flex text-[#747780]">
+                <div className="hidden md:flex text-[#8A8D96]">
                   <ArrowRight className="h-4 w-4" />
                 </div>
 
@@ -78,7 +79,7 @@ export function WorkflowPipeline() {
                       <MessageSquare className="h-3 w-3" />
                     </div>
                     <div>
-                      <div className="text-[9px] font-mono text-[#747780]">Action</div>
+                      <div className="text-[9px] font-mono text-[#8A8D96]">Action</div>
                       <div className="text-[11px] font-semibold text-white">Send WhatsApp</div>
                     </div>
                   </div>
@@ -88,7 +89,7 @@ export function WorkflowPipeline() {
                       <Mail className="h-3 w-3" />
                     </div>
                     <div>
-                      <div className="text-[9px] font-mono text-[#747780]">Action</div>
+                      <div className="text-[9px] font-mono text-[#8A8D96]">Action</div>
                       <div className="text-[11px] font-semibold text-white">Send Email</div>
                     </div>
                   </div>
