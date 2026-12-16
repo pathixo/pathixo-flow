@@ -28,6 +28,7 @@ One file per decision. This index is the only mutable part of the directory.
 | [0009](0009-route-group-segregation.md) | Route-Group Segregation in `apps/web` | Accepted (partial) |
 | [0010](0010-pnpm-workspaces-without-turborepo.md) | pnpm Workspaces Without a Build Orchestrator | Accepted |
 | [0011](0011-documentation-as-code.md) | Documentation as Code | Accepted |
+| [0012](0012-idempotency-ttl-and-dlq-retention.md) | Idempotency Lock TTL and Dead-Letter Retention Contract | Accepted |
 
 ## Open decisions
 
