@@ -55,6 +55,19 @@ jobs:
     name: Test Workspace Packages & Apps
     runs-on: ubuntu-latest
     services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pathixo
+          POSTGRES_PASSWORD: pathixo_ci_pass
+          POSTGRES_DB: pathixo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pathixo -d pathixo_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
       redis:
         image: redis:7-alpine
         ports:
@@ -93,6 +106,7 @@ jobs:
       - name: Run Tests
         shell: bash
         env:
+          DATABASE_URL: postgresql://pathixo:pathixo_ci_pass@localhost:5432/pathixo_test
           REDIS_URL: redis://localhost:6379
         run: |
           if [ -f "package.json" ]; then

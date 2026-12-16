@@ -30,12 +30,13 @@ One file per decision. This index is the only mutable part of the directory.
 | [0011](0011-documentation-as-code.md) | Documentation as Code | Accepted |
 | [0012](0012-idempotency-ttl-and-dlq-retention.md) | Idempotency Lock TTL and Dead-Letter Retention Contract | Accepted |
 | [0013](0013-usage-ledger-and-rate-card-pricing.md) | Usage Ledger Separation, Effective-Dated Rate Cards, and Micro-Unit Pricing | Accepted |
+| [0014](0014-fastify-backend-runtime-and-drizzle-orm.md) | Fastify Backend Runtime, Drizzle ORM, and Shared Persistence Package | Accepted |
 
 ## Open decisions
 
 | Topic | Why it is open | Blocking |
 | --- | --- | --- |
-| ORM for PostgreSQL | ADR-0002 names Drizzle "or Prisma" without choosing | First migration |
+| ORM for PostgreSQL | Resolved in [ADR-0014](0014-fastify-backend-runtime-and-drizzle-orm.md) (Drizzle ORM) | None |
 | Hosting target for `apps/web` | No deploy workflow or platform config exists | `docs/runbooks/deploy-web.md` |
 | Release versioning scheme | Root `package.json` says `2.0.0`; `CHANGELOG.md` tops out at `0.2.0` | First tagged release |
 
