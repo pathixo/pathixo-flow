@@ -29,6 +29,7 @@ One file per decision. This index is the only mutable part of the directory.
 | [0010](0010-pnpm-workspaces-without-turborepo.md) | pnpm Workspaces Without a Build Orchestrator | Accepted |
 | [0011](0011-documentation-as-code.md) | Documentation as Code | Accepted |
 | [0012](0012-idempotency-ttl-and-dlq-retention.md) | Idempotency Lock TTL and Dead-Letter Retention Contract | Accepted |
+| [0013](0013-usage-ledger-and-rate-card-pricing.md) | Usage Ledger Separation, Effective-Dated Rate Cards, and Micro-Unit Pricing | Accepted |
 
 ## Open decisions
 
