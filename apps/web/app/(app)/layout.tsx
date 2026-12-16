@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getCurrentUser } from '@/lib/auth/session';
 import { ConsoleShell } from './_components/console-shell';
 import {
   CONSOLE_THEME_COOKIE_KEY,
@@ -21,6 +23,11 @@ export default async function AppLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect('/login');
+  }
+
   const cookieStore = await cookies();
   const initialCollapsed = cookieStore.get(SIDEBAR_COOKIE_KEY)?.value === 'true';
   const initialTheme = parseConsoleTheme(
