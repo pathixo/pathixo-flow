@@ -21,9 +21,11 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = React.useState('');
   const [confirm, setConfirm] = React.useState('');
   const [errors, setErrors] = React.useState<ResetErrors>({});
+  const [formError, setFormError] = React.useState<string | null>(null);
   const [submitted, setSubmitted] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextErrors: ResetErrors = {};
 
@@ -36,11 +38,40 @@ export default function ResetPasswordPage() {
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      setFormError(null);
+      return;
+    }
+
+    const token = new URLSearchParams(window.location.search).get('token');
+    if (!token) {
+      setErrors({});
+      setFormError('Missing reset token in URL. Request a new reset link.');
       return;
     }
 
     setErrors({});
-    setSubmitted(true);
+    setFormError(null);
+    setSubmitting(true);
+
+    try {
+      const response = await fetch('/api/v1/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, password }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as
+          | { error?: { message?: string } }
+          | null;
+        setFormError(data?.error?.message ?? 'Unable to reset password.');
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setFormError('Network error. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -88,8 +119,21 @@ export default function ResetPasswordPage() {
               onChange={(e) => setConfirm(e.target.value)}
               {...(errors.confirm ? { error: errors.confirm } : {})}
             />
-            <Button type="submit" variant="primary" className="w-full">
-              Update password
+            {formError && (
+              <div
+                role="alert"
+                className="rounded-md border border-danger/30 bg-danger-bg px-3 py-2 text-xs text-danger"
+              >
+                {formError}
+              </div>
+            )}
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full"
+              disabled={submitting}
+            >
+              {submitting ? 'Updating...' : 'Update password'}
             </Button>
           </form>
         )}

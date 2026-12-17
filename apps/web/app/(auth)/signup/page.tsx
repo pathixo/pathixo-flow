@@ -25,8 +25,10 @@ export default function SignupPage() {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [errors, setErrors] = React.useState<SignupErrors>({});
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextErrors: SignupErrors = {};
 
@@ -42,12 +44,38 @@ export default function SignupPage() {
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      setFormError(null);
       return;
     }
 
     setErrors({});
-    // Temporary frontend flow until backend signup API is wired
-    router.push('/workspace');
+    setFormError(null);
+    setSubmitting(true);
+
+    try {
+      const response = await fetch('/api/v1/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), email, password }),
+      });
+
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as
+          | { error?: { message?: string } }
+          | null;
+        setFormError(
+          data?.error?.message ?? 'Unable to create account. Please try again.'
+        );
+        return;
+      }
+
+      router.push('/workspace');
+      router.refresh();
+    } catch {
+      setFormError('Network error while creating account. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -99,8 +127,22 @@ export default function SignupPage() {
             {...(errors.password ? { error: errors.password } : {})}
           />
 
-          <Button type="submit" variant="primary" className="w-full">
-            Create account
+          {formError && (
+            <div
+              role="alert"
+              className="rounded-md border border-danger/30 bg-danger-bg px-3 py-2 text-xs text-danger"
+            >
+              {formError}
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full"
+            disabled={submitting}
+          >
+            {submitting ? 'Creating account...' : 'Create account'}
           </Button>
         </form>
 
