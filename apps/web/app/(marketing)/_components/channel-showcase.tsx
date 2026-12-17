@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MarketingContainer } from './marketing-container';
+import { MARKETING_FOCUS_RING } from './nav-links';
 
 // Official WhatsApp Logo SVG
 function WhatsAppLogo({ className = 'h-4 w-4' }: { className?: string }) {
@@ -100,7 +101,7 @@ export function ChannelShowcase() {
             <div className="pt-2">
               <a
                 href="#workflows"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-emerald-400 transition-colors group"
+                className={`inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-emerald-400 transition-colors group rounded ${MARKETING_FOCUS_RING}`}
               >
                 <span>Learn about WhatsApp</span>
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
@@ -121,16 +122,24 @@ export function ChannelShowcase() {
                     <span>WhatsApp</span>
                   </div>
 
-                  <div className="hidden sm:flex items-center gap-1 border-l border-[#22252B] pl-3">
+                  <div
+                    role="tablist"
+                    aria-label="WhatsApp showcase tabs"
+                    className="hidden sm:flex items-center gap-1 border-l border-[#22252B] pl-3"
+                  >
                     {(['templates', 'dispatch', 'inbox', 'logs'] as const).map((tab) => (
                       <button
                         key={tab}
+                        id={`wa-tab-${tab}`}
                         type="button"
+                        role="tab"
+                        aria-selected={waTab === tab}
+                        aria-controls={`wa-panel-${tab}`}
                         onClick={() => setWaTab(tab)}
-                        className={`px-2.5 py-1 rounded text-[11px] capitalize font-medium transition-colors ${
+                        className={`px-2.5 py-1 rounded text-[11px] capitalize font-medium transition-colors ${MARKETING_FOCUS_RING} ${
                           waTab === tab
                             ? 'bg-white/10 text-white'
-                            : 'text-[#747780] hover:text-[#A0A2A8]'
+                            : 'text-[#8A8D96] hover:text-[#A0A2A8]'
                         }`}
                       >
                         {tab}
@@ -141,7 +150,7 @@ export function ChannelShowcase() {
 
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors shadow-sm"
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors shadow-sm ${MARKETING_FOCUS_RING}`}
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>New template</span>
@@ -149,18 +158,23 @@ export function ChannelShowcase() {
               </div>
 
               {/* Window Body: Interactive Views */}
-              <div className="p-5 sm:p-6 space-y-4">
+              <div
+                id={`wa-panel-${waTab}`}
+                role="tabpanel"
+                aria-labelledby={`wa-tab-${waTab}`}
+                className="p-5 sm:p-6 space-y-4"
+              >
                 {waTab === 'templates' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-white">Message templates</span>
-                      <span className="text-[11px] text-[#747780] font-mono">3 approved &bull; Meta v21.0</span>
+                      <span className="text-[11px] text-[#8A8D96] font-mono">3 approved &bull; Meta v21.0</span>
                     </div>
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left font-sans">
                         <thead>
-                          <tr className="border-b border-[#22252B] text-[10px] font-semibold uppercase tracking-wider text-[#747780]">
+                          <tr className="border-b border-[#22252B] text-[10px] font-semibold uppercase tracking-wider text-[#8A8D96]">
                             <th className="pb-2.5 pl-2">Template name</th>
                             <th className="pb-2.5">Category</th>
                             <th className="pb-2.5">Status</th>
@@ -179,7 +193,7 @@ export function ChannelShowcase() {
                                   <div className="font-medium text-white group-hover:text-emerald-400 transition-colors">
                                     Order Update
                                   </div>
-                                  <div className="text-[10px] text-[#747780] font-mono">order_update_v2</div>
+                                  <div className="text-[10px] text-[#8A8D96] font-mono">order_update_v2</div>
                                 </div>
                               </div>
                             </td>
@@ -195,7 +209,7 @@ export function ChannelShowcase() {
                               </span>
                             </td>
                             <td className="py-3 pr-2 text-right">
-                              <button type="button" className="text-[#747780] hover:text-white transition-colors p-1" aria-label="Template actions">
+                              <button type="button" className={`text-[#8A8D96] hover:text-white transition-colors min-h-9 min-w-9 inline-flex items-center justify-center rounded ${MARKETING_FOCUS_RING}`} aria-label="Template actions">
                                 <MoreHorizontal className="h-4 w-4" />
                               </button>
                             </td>
@@ -212,7 +226,7 @@ export function ChannelShowcase() {
                                   <div className="font-medium text-white group-hover:text-emerald-400 transition-colors">
                                     Payment Reminder
                                   </div>
-                                  <div className="text-[10px] text-[#747780] font-mono">payment_reminder_v1</div>
+                                  <div className="text-[10px] text-[#8A8D96] font-mono">payment_reminder_v1</div>
                                 </div>
                               </div>
                             </td>
@@ -228,7 +242,7 @@ export function ChannelShowcase() {
                               </span>
                             </td>
                             <td className="py-3 pr-2 text-right">
-                              <button type="button" className="text-[#747780] hover:text-white transition-colors p-1" aria-label="Template actions">
+                              <button type="button" className={`text-[#8A8D96] hover:text-white transition-colors min-h-9 min-w-9 inline-flex items-center justify-center rounded ${MARKETING_FOCUS_RING}`} aria-label="Template actions">
                                 <MoreHorizontal className="h-4 w-4" />
                               </button>
                             </td>
@@ -245,7 +259,7 @@ export function ChannelShowcase() {
                                   <div className="font-medium text-white group-hover:text-emerald-400 transition-colors">
                                     Lead Follow-up
                                   </div>
-                                  <div className="text-[10px] text-[#747780] font-mono">lead_followup_v3</div>
+                                  <div className="text-[10px] text-[#8A8D96] font-mono">lead_followup_v3</div>
                                 </div>
                               </div>
                             </td>
@@ -261,7 +275,7 @@ export function ChannelShowcase() {
                               </span>
                             </td>
                             <td className="py-3 pr-2 text-right">
-                              <button type="button" className="text-[#747780] hover:text-white transition-colors p-1" aria-label="Template actions">
+                              <button type="button" className={`text-[#8A8D96] hover:text-white transition-colors min-h-9 min-w-9 inline-flex items-center justify-center rounded ${MARKETING_FOCUS_RING}`} aria-label="Template actions">
                                 <MoreHorizontal className="h-4 w-4" />
                               </button>
                             </td>
@@ -335,16 +349,24 @@ export function ChannelShowcase() {
                     <span>Email</span>
                   </div>
 
-                  <div className="hidden sm:flex items-center gap-1 border-l border-[#22252B] pl-3">
+                  <div
+                    role="tablist"
+                    aria-label="Email showcase tabs"
+                    className="hidden sm:flex items-center gap-1 border-l border-[#22252B] pl-3"
+                  >
                     {(['campaigns', 'templates', 'delivery', 'bounces'] as const).map((tab) => (
                       <button
                         key={tab}
+                        id={`email-tab-${tab}`}
                         type="button"
+                        role="tab"
+                        aria-selected={emailTab === tab}
+                        aria-controls={`email-panel-${tab}`}
                         onClick={() => setEmailTab(tab)}
-                        className={`px-2.5 py-1 rounded text-[11px] capitalize font-medium transition-colors ${
+                        className={`px-2.5 py-1 rounded text-[11px] capitalize font-medium transition-colors ${MARKETING_FOCUS_RING} ${
                           emailTab === tab
                             ? 'bg-white/10 text-white'
-                            : 'text-[#747780] hover:text-[#A0A2A8]'
+                            : 'text-[#8A8D96] hover:text-[#A0A2A8]'
                         }`}
                       >
                         {tab}
@@ -355,7 +377,7 @@ export function ChannelShowcase() {
 
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors shadow-sm"
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors shadow-sm ${MARKETING_FOCUS_RING}`}
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>New campaign</span>
@@ -363,18 +385,23 @@ export function ChannelShowcase() {
               </div>
 
               {/* Window Body: Interactive Views */}
-              <div className="p-5 sm:p-6 space-y-4">
+              <div
+                id={`email-panel-${emailTab}`}
+                role="tabpanel"
+                aria-labelledby={`email-tab-${emailTab}`}
+                className="p-5 sm:p-6 space-y-4"
+              >
                 {emailTab === 'campaigns' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-white">Email campaigns</span>
-                      <span className="text-[11px] text-[#747780] font-mono">Amazon SES &bull; 99.8% Inbox</span>
+                      <span className="text-[11px] text-[#8A8D96] font-mono">Amazon SES &bull; 99.8% Inbox</span>
                     </div>
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left font-sans">
                         <thead>
-                          <tr className="border-b border-[#22252B] text-[10px] font-semibold uppercase tracking-wider text-[#747780]">
+                          <tr className="border-b border-[#22252B] text-[10px] font-semibold uppercase tracking-wider text-[#8A8D96]">
                             <th className="pb-2.5 pl-2">Campaign</th>
                             <th className="pb-2.5">Sent</th>
                             <th className="pb-2.5">Delivered</th>
@@ -394,7 +421,7 @@ export function ChannelShowcase() {
                                   <div className="font-medium text-white group-hover:text-sky-400 transition-colors">
                                     Product Update
                                   </div>
-                                  <div className="text-[10px] text-[#747780]">Sent &bull; 2,420 recipients</div>
+                                  <div className="text-[10px] text-[#8A8D96]">Sent &bull; 2,420 recipients</div>
                                 </div>
                               </div>
                             </td>
@@ -404,9 +431,9 @@ export function ChannelShowcase() {
                                 Delivered
                               </span>
                             </td>
-                            <td className="py-3 text-[#747780] font-mono">6 (0.4%)</td>
+                            <td className="py-3 text-[#8A8D96] font-mono">6 (0.4%)</td>
                             <td className="py-3 pr-2 text-right">
-                              <button type="button" className="text-[#747780] hover:text-white transition-colors p-1" aria-label="Campaign actions">
+                              <button type="button" className={`text-[#8A8D96] hover:text-white transition-colors min-h-9 min-w-9 inline-flex items-center justify-center rounded ${MARKETING_FOCUS_RING}`} aria-label="Campaign actions">
                                 <MoreHorizontal className="h-4 w-4" />
                               </button>
                             </td>
@@ -423,7 +450,7 @@ export function ChannelShowcase() {
                                   <div className="font-medium text-white group-hover:text-sky-400 transition-colors">
                                     Onboarding Series
                                   </div>
-                                  <div className="text-[10px] text-[#747780]">In progress &bull; 1,180 recipients</div>
+                                  <div className="text-[10px] text-[#8A8D96]">In progress &bull; 1,180 recipients</div>
                                 </div>
                               </div>
                             </td>
@@ -433,9 +460,9 @@ export function ChannelShowcase() {
                                 Sending
                               </span>
                             </td>
-                            <td className="py-3 text-[#747780] font-mono">2 (0.1%)</td>
+                            <td className="py-3 text-[#8A8D96] font-mono">2 (0.1%)</td>
                             <td className="py-3 pr-2 text-right">
-                              <button type="button" className="text-[#747780] hover:text-white transition-colors p-1" aria-label="Campaign actions">
+                              <button type="button" className={`text-[#8A8D96] hover:text-white transition-colors min-h-9 min-w-9 inline-flex items-center justify-center rounded ${MARKETING_FOCUS_RING}`} aria-label="Campaign actions">
                                 <MoreHorizontal className="h-4 w-4" />
                               </button>
                             </td>
@@ -445,26 +472,26 @@ export function ChannelShowcase() {
                           <tr className="group hover:bg-white/[0.02] transition-colors">
                             <td className="py-3 pl-2">
                               <div className="flex items-center gap-2.5">
-                                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#181A20] text-[#747780] border border-[#22252B]">
+                                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#181A20] text-[#8A8D96] border border-[#22252B]">
                                   <Mail className="h-3.5 w-3.5" />
                                 </div>
                                 <div>
                                   <div className="font-medium text-white">
                                     Renewal Reminder
                                   </div>
-                                  <div className="text-[10px] text-[#747780]">Draft &bull; 450 recipients</div>
+                                  <div className="text-[10px] text-[#8A8D96]">Draft &bull; 450 recipients</div>
                                 </div>
                               </div>
                             </td>
-                            <td className="py-3 text-[#747780] font-mono">—</td>
+                            <td className="py-3 text-[#8A8D96] font-mono">—</td>
                             <td className="py-3">
                               <span className="px-2 py-0.5 rounded-full border border-white/10 bg-white/5 text-[#A0A2A8] text-[10px] font-medium">
                                 Draft
                               </span>
                             </td>
-                            <td className="py-3 text-[#747780] font-mono">—</td>
+                            <td className="py-3 text-[#8A8D96] font-mono">—</td>
                             <td className="py-3 pr-2 text-right">
-                              <button type="button" className="text-[#747780] hover:text-white transition-colors p-1" aria-label="Campaign actions">
+                              <button type="button" className={`text-[#8A8D96] hover:text-white transition-colors min-h-9 min-w-9 inline-flex items-center justify-center rounded ${MARKETING_FOCUS_RING}`} aria-label="Campaign actions">
                                 <MoreHorizontal className="h-4 w-4" />
                               </button>
                             </td>
@@ -543,7 +570,7 @@ export function ChannelShowcase() {
             <div className="pt-2">
               <a
                 href="#workflows"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-sky-400 transition-colors group"
+                className={`inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-sky-400 transition-colors group rounded ${MARKETING_FOCUS_RING}`}
               >
                 <span>Learn about Email</span>
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
