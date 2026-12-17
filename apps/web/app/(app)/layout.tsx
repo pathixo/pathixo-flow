@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 import { ConsoleShell } from './_components/console-shell';
@@ -25,7 +25,13 @@ export default async function AppLayout({
 }>) {
   const user = await getCurrentUser();
   if (!user) {
-    redirect('/login');
+    const headerStore = await headers();
+    const rawNext = headerStore.get('x-pathixo-next');
+    const safeNext =
+      rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
+        ? rawNext
+        : null;
+    redirect(safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : '/login');
   }
 
   const cookieStore = await cookies();

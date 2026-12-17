@@ -90,7 +90,9 @@ describe('@pathixo/configuration', () => {
     const redacted = redactConfig({
       NODE_ENV: 'production',
       META_APP_SECRET: 'fixture_secret_val',
+      DOCKER_AUTH_CONFIG: '{"auths":{"ghcr.io":{"auth":"dGVzdDp0b2tlbg=="}}}',
       EMPTY_TOKEN: '',
+      AWS_REGION: 'ap-south-1',
       DATABASE_URL: 'postgresql://admin:MyProdPass123@db.internal:5432/pathixo',
       REDIS_URL: 'redis://:RedisPass99@cache.internal:6379',
       NESTED: [{ API_KEY: 'nested_key_val', region: 'ap-south-1' }],
@@ -99,7 +101,9 @@ describe('@pathixo/configuration', () => {
 
     expect(redacted.NODE_ENV).toBe('production');
     expect(redacted.META_APP_SECRET).toBe('[REDACTED]');
+    expect(redacted.DOCKER_AUTH_CONFIG).toBe('[REDACTED]');
     expect(redacted.EMPTY_TOKEN).toBe('[UNSET]');
+    expect(redacted.AWS_REGION).toBe('ap-south-1');
     expect(redacted.DATABASE_URL).toBe('postgresql://admin:[REDACTED]@db.internal:5432/pathixo');
     expect(redacted.REDIS_URL).toBe('redis://:[REDACTED]@cache.internal:6379');
     expect(redacted.NESTED).toEqual([{ API_KEY: '[REDACTED]', region: 'ap-south-1' }]);
@@ -117,6 +121,64 @@ describe('@pathixo/configuration', () => {
     expect(redactUrlPassword('postgres://admin:s3cr3tPass@bad host:5432/db')).toBe(
       'postgres://admin:[REDACTED]@bad host:5432/db'
     );
+    expect(redactUrlPassword('postgres://admin:p@ss@w0rd@bad host:5432/db?email=a@b#frag')).toBe(
+      'postgres://admin:[REDACTED]@bad host:5432/db?email=a@b#frag'
+    );
+  });
+
+  it('sanitizes interpolated secrets in custom issue messages across throw and exit modes', () => {
+    const customSecret = 'fixture_custom_secret_987';
+    const customSchema = z
+      .object({
+        API_SECRET: z.string(),
+      })
+      .superRefine((data, ctx) => {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['API_SECRET'],
+          message: `Invalid API_SECRET value: ${data.API_SECRET}`,
+        });
+      });
+
+    let thrown: unknown;
+    try {
+      loadConfig(customSchema, {
+        env: { API_SECRET: customSecret },
+        onError: 'throw',
+      });
+    } catch (err) {
+      thrown = err;
+    }
+
+    expect(thrown).toBeInstanceOf(ConfigValidationError);
+    const err = thrown as ConfigValidationError;
+    expect(err.message).not.toContain(customSecret);
+    expect(err.issues[0]?.message).toContain('[REDACTED]');
+
+    let stderrOutput = '';
+    const origWrite = process.stderr.write.bind(process.stderr);
+    const origExit = process.exit.bind(process);
+    process.stderr.write = ((chunk: string | Uint8Array) => {
+      stderrOutput += typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8');
+      return true;
+    }) as typeof process.stderr.write;
+    process.exit = ((code?: number) => {
+      throw new Error(`EXIT:${code ?? 0}`);
+    }) as typeof process.exit;
+
+    try {
+      expect(() =>
+        loadConfig(customSchema, {
+          env: { API_SECRET: customSecret },
+          onError: 'exit',
+        })
+      ).toThrow('EXIT:1');
+      expect(stderrOutput).not.toContain(customSecret);
+      expect(stderrOutput).toContain('[REDACTED]');
+    } finally {
+      process.stderr.write = origWrite;
+      process.exit = origExit;
+    }
   });
 
   it('composes refined custom scopes with base and database scopes', () => {

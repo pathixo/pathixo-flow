@@ -7,7 +7,7 @@
 | **Lead Ingestion** | Selected first source only, validation, idempotency key, lead persistence | Additional lead sources after first stabilizes | Multi-source CRM / omnichannel lead inbox |
 | **WhatsApp Dispatch** | Approved templates, consent/opt-out enforcement, delivery status tracking | Multi-WABA routing, media/interactive enhancements | Unofficial web scraping, bulk spam, policy evasion |
 | **Email Automation** | *Deferred to P1* (no unrelated email work that jeopardizes pilot) | Transactional/workflow templates, SES/Resend adapters, bounce/suppression | Unsolicited cold email campaigns |
-| **Operations & Console** | Internal engineer & operator execution inspection, DLQ/retry visibility | Operator RBAC roles, audit log UI, `(auth)` guard & flows | Client self-service portal, shared customer inbox |
+| **Operations & Console** | Internal engineer & operator execution inspection, DLQ/retry visibility; `(auth)` & authorization guard prerequisite before exposing real client execution data | Operator RBAC roles, audit log UI | Client self-service portal, shared customer inbox |
 | **Financial Ledger** | Client usage attribution, date-effective rate cards, idempotency, reconciliation | Reconciliation exports, usage/cost reporting | External payment gateway billing engine |
 | **Deployment** | Hybrid deployment (shared or dedicated selected per client) | Repeatable deployment packs & runbooks | Full automated deployment control plane |
 | **Workflow Logic** | Configuration-first rules for lead follow-up | Additional domain workflow templates | Visual drag-and-drop workflow builder, AI-generated workflow logic |

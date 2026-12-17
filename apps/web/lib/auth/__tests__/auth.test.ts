@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { NextRequest } from 'next/server';
@@ -60,6 +60,7 @@ describe('auth backend', () => {
     expect(await verifyPassword('SuperSecret123!', hash)).toBe(true);
     expect(await verifyPassword('WrongPassword', hash)).toBe(false);
     expect(await verifyPassword('SuperSecret123!', 'malformed')).toBe(false);
+    expect(await verifyPassword('SuperSecret123!', 'scrypt$001122$zzzz')).toBe(false);
   });
 
   it('supports full signup -> me -> logout -> login lifecycle', async () => {
@@ -70,19 +71,19 @@ describe('auth backend', () => {
         password: 'Password123!',
       })
     );
-    expect(signupRes.status).toBe(201);
+    expect(signupRes.status).toBe(202);
     const signupBody = (await signupRes.json()) as {
-      user: { id: string; email: string; name: string; passwordHash?: string };
+      ok: boolean;
+      message: string;
       devVerificationToken?: string;
     };
-    expect(signupBody.user.email).toBe('alex@example.com');
-    expect(signupBody.user.passwordHash).toBeUndefined();
+    expect(signupBody.ok).toBe(true);
 
     const sessionCookie = signupRes.cookies.get(SESSION_COOKIE_NAME);
     expect(sessionCookie?.value).toBeTruthy();
     const cookieHeader = `${SESSION_COOKIE_NAME}=${sessionCookie?.value}`;
 
-    // Duplicate signup is rejected with 409
+    // Duplicate signup returns the same generic response without issuing a session
     const dupRes = await signupPost(
       makeJsonRequest('http://localhost:3000/api/v1/auth/signup', 'POST', {
         name: 'Alex Rivera',
@@ -90,7 +91,11 @@ describe('auth backend', () => {
         password: 'Password123!',
       })
     );
-    expect(dupRes.status).toBe(409);
+    expect(dupRes.status).toBe(202);
+    const dupBody = (await dupRes.json()) as { ok: boolean; message: string };
+    expect(dupBody.ok).toBe(true);
+    expect(dupBody.message).toBe(signupBody.message);
+    expect(dupRes.cookies.get(SESSION_COOKIE_NAME)).toBeUndefined();
 
     // /me returns current user with valid cookie
     const meRes = await meGet(
@@ -234,5 +239,12 @@ describe('auth backend', () => {
       })
     );
     expect(blocked.status).toBe(429);
+  });
+
+  it('propagates parse errors on corrupted local store files', async () => {
+    const badPath = join(tempDir, 'corrupt.json');
+    writeFileSync(badPath, '{not-valid-json', 'utf8');
+    const corruptStore = createLocalFileAuthStore(badPath);
+    await expect(corruptStore.findUserByEmail('a@example.com')).rejects.toThrow();
   });
 });

@@ -26,6 +26,14 @@ export default function LoginPage() {
   const [errors, setErrors] = React.useState<LoginErrors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [nextPath, setNextPath] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const rawNext = new URLSearchParams(window.location.search).get('next');
+    if (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')) {
+      setNextPath(rawNext);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -130,7 +138,7 @@ export default function LoginPage() {
               type="checkbox"
               checked={rememberDevice}
               onChange={(e) => setRememberDevice(e.target.checked)}
-              className="h-4 w-4 rounded border border-border bg-surface-subtle accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="h-4 w-4 cursor-pointer rounded border border-border bg-surface-subtle accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             />
             <label
               htmlFor="login-remember"
@@ -162,7 +170,11 @@ export default function LoginPage() {
         <div className="border-t border-border-subtle pt-4 text-center text-xs text-text-secondary">
           Need an account?{' '}
           <Link
-            href="/signup"
+            href={
+              nextPath
+                ? `/signup?next=${encodeURIComponent(nextPath)}`
+                : '/signup'
+            }
             className="font-medium text-brand hover:text-brand-hover hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Create account

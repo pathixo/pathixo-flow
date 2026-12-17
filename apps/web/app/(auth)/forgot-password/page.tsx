@@ -14,13 +14,16 @@ import { AuthField, isValidEmail } from '../_components/auth-field';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = React.useState('');
+  const [submittedEmail, setSubmittedEmail] = React.useState('');
+  const [resetHref, setResetHref] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | undefined>();
   const [submitted, setSubmitted] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!isValidEmail(email)) {
+    const trimmedEmail = email.trim();
+    if (!isValidEmail(trimmedEmail)) {
       setError('Enter a valid work email address.');
       return;
     }
@@ -30,15 +33,21 @@ export default function ForgotPasswordPage() {
       const response = await fetch('/api/v1/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: trimmedEmail }),
       });
+      const data = (await response.json().catch(() => null)) as
+        | { devResetToken?: string; error?: { message?: string } }
+        | null;
       if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as
-          | { error?: { message?: string } }
-          | null;
         setError(data?.error?.message ?? 'Unable to request password reset.');
         return;
       }
+      setSubmittedEmail(trimmedEmail);
+      setResetHref(
+        data?.devResetToken
+          ? `/reset-password?token=${encodeURIComponent(data.devResetToken)}`
+          : null
+      );
       setSubmitted(true);
     } catch {
       setError('Network error. Please try again.');
@@ -60,11 +69,22 @@ export default function ForgotPasswordPage() {
       <CardContent className="space-y-4">
         {submitted ? (
           <div className="rounded-md border border-border bg-surface-subtle p-4 text-sm text-text-primary space-y-2">
-            <p className="font-medium">Reset request recorded (UI shell)</p>
+            <p className="font-medium">Password reset requested</p>
             <p className="text-xs text-text-secondary">
-              Once the backend auth service is connected, a password reset link will be sent to{' '}
-              <span className="font-medium text-text-primary">{email.trim()}</span>.
+              If an account exists for{' '}
+              <span className="font-medium text-text-primary">{submittedEmail}</span>,
+              a password reset link has been issued.
             </p>
+            {resetHref && (
+              <div className="pt-1">
+                <Link
+                  href={resetHref}
+                  className="text-xs font-medium text-brand hover:text-brand-hover hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  Continue to reset password
+                </Link>
+              </div>
+            )}
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">

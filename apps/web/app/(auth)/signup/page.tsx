@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Check, Circle } from 'lucide-react';
 import {
   Button,
   Card,
@@ -10,8 +11,37 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  cn,
 } from '@pathixo/ui';
 import { AuthField, isValidEmail } from '../_components/auth-field';
+
+const PASSWORD_RULES = [
+  {
+    id: 'length',
+    label: 'At least 8 characters',
+    test: (pw: string) => pw.length >= 8,
+  },
+  {
+    id: 'uppercase',
+    label: 'At least one uppercase letter (A-Z)',
+    test: (pw: string) => /[A-Z]/.test(pw),
+  },
+  {
+    id: 'lowercase',
+    label: 'At least one lowercase letter (a-z)',
+    test: (pw: string) => /[a-z]/.test(pw),
+  },
+  {
+    id: 'number',
+    label: 'At least one numeric digit (0-9)',
+    test: (pw: string) => /[0-9]/.test(pw),
+  },
+  {
+    id: 'special',
+    label: 'At least one special character (!@#$...)',
+    test: (pw: string) => /[^A-Za-z0-9\s]/.test(pw),
+  },
+] as const;
 
 interface SignupErrors {
   name?: string;
@@ -27,6 +57,14 @@ export default function SignupPage() {
   const [errors, setErrors] = React.useState<SignupErrors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [nextPath, setNextPath] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const rawNext = new URLSearchParams(window.location.search).get('next');
+    if (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')) {
+      setNextPath(rawNext);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -38,8 +76,11 @@ export default function SignupPage() {
     if (!isValidEmail(email)) {
       nextErrors.email = 'Enter a valid email address.';
     }
-    if (password.length < 8) {
-      nextErrors.password = 'Password must be at least 8 characters.';
+    const failedRules = PASSWORD_RULES.filter((rule) => !rule.test(password));
+    if (failedRules.length > 0) {
+      nextErrors.password = `Password must include: ${failedRules
+        .map((r) => r.label.toLowerCase())
+        .join(', ')}.`;
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -69,7 +110,12 @@ export default function SignupPage() {
         return;
       }
 
-      router.push('/workspace');
+      const rawNext = new URLSearchParams(window.location.search).get('next');
+      const safeNext =
+        rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
+          ? rawNext
+          : '/workspace';
+      router.push(safeNext);
       router.refresh();
     } catch {
       setFormError('Network error while creating account. Please try again.');
@@ -114,18 +160,51 @@ export default function SignupPage() {
             {...(errors.email ? { error: errors.email } : {})}
           />
 
-          <AuthField
-            id="signup-password"
-            label="Password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="Min. 8 characters"
-            required
-            showPasswordToggle
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            {...(errors.password ? { error: errors.password } : {})}
-          />
+          <div className="space-y-2">
+            <AuthField
+              id="signup-password"
+              label="Password"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Enter password"
+              required
+              showPasswordToggle
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              {...(errors.password ? { error: errors.password } : {})}
+            />
+
+            {(password.length > 0 || Boolean(errors.password)) && (
+              <ul
+                aria-label="Password requirements"
+                className="grid grid-cols-1 gap-1 pt-1 text-xs"
+              >
+                {PASSWORD_RULES.map((rule) => {
+                  const met = rule.test(password);
+                  return (
+                    <li
+                      key={rule.id}
+                      className={cn(
+                        'flex items-center gap-1.5',
+                        met
+                          ? 'text-success'
+                          : errors.password
+                            ? 'text-danger'
+                            : 'text-text-secondary'
+                      )}
+                    >
+                      {met ? (
+                        <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Circle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{rule.label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
 
           {formError && (
             <div
@@ -149,7 +228,11 @@ export default function SignupPage() {
         <div className="border-t border-border-subtle pt-4 text-center text-xs text-text-secondary">
           Already have an account?{' '}
           <Link
-            href="/login"
+            href={
+              nextPath
+                ? `/login?next=${encodeURIComponent(nextPath)}`
+                : '/login'
+            }
             className="font-medium text-brand hover:text-brand-hover hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Sign in

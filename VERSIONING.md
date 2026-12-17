@@ -59,13 +59,13 @@ When cutting milestone previews or release candidates ahead of a stable tag, app
 
 ## 5. Monorepo Version Synchronization
 
-Pathixo Flow uses **unified repository-wide version tags** (`vMAJOR.MINOR.PATCH`) rather than per-package Git tags. On every tagged release, three locations must match:
+Pathixo Flow uses **unified repository-wide version tags** (`vMAJOR.MINOR.PATCH[-PRERELEASE]`) rather than per-package Git tags. On every tagged release (including pre-releases), three locations must match—preserving any pre-release suffix in both `CHANGELOG.md` and root `package.json`:
 
-| Artifact | Format | Example for `v1.0.0` |
-| :--- | :--- | :--- |
-| **Git Tag** | `vMAJOR.MINOR.PATCH` | `v1.0.0` |
-| **`CHANGELOG.md`** | `## [MAJOR.MINOR.PATCH] - YYYY-MM-DD` | `## [1.0.0] - 2026-12-15` |
-| **Root `package.json`** | `"version": "MAJOR.MINOR.PATCH"` | `"version": "1.0.0"` |
+| Artifact | Format | Stable Example (`v1.0.0`) | Pre-Release Example (`v1.0.0-rc.1`) |
+| :--- | :--- | :--- | :--- |
+| **Git Tag** | `vMAJOR.MINOR.PATCH[-PRERELEASE]` | `v1.0.0` | `v1.0.0-rc.1` |
+| **`CHANGELOG.md`** | `## [MAJOR.MINOR.PATCH[-PRERELEASE]] - YYYY-MM-DD` | `## [1.0.0] - 2026-12-15` | `## [1.0.0-rc.1] - 2026-12-10` |
+| **Root `package.json`** | `"version": "MAJOR.MINOR.PATCH[-PRERELEASE]"` | `"version": "1.0.0"` | `"version": "1.0.0-rc.1"` |
 
 Private workspace apps and internal packages (`apps/web`, `packages/ui`, `packages/design-tokens`) are versioned at the repository level via the unified release tag unless a package is explicitly published to an npm registry.
 

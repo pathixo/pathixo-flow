@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateOpaqueToken, hashPassword, hashToken } from '@/lib/auth/crypto';
+import { deliverAuthTokenEmail } from '@/lib/auth/delivery';
 import { enforceRateLimit, parseJsonBody } from '@/lib/auth/http';
-import { apiError, signupSchema } from '@/lib/auth/schemas';
+import { signupSchema } from '@/lib/auth/schemas';
 import {
   SESSION_COOKIE_NAME,
   getSessionCookieOptions,
   issueSessionForUser,
 } from '@/lib/auth/session';
-import { getAuthStore, toPublicUser } from '@/lib/auth/store';
+import { getAuthStore } from '@/lib/auth/store';
 
 const EMAIL_VERIFY_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
+const GENERIC_SIGNUP_MESSAGE =
+  'If this email is eligible, your account request has been processed.';
 
 export async function POST(request: NextRequest) {
   const rateLimited = enforceRateLimit(request, 'auth:signup', 10, 60_000);
@@ -23,10 +26,10 @@ export async function POST(request: NextRequest) {
 
   const existing = await store.findUserByEmail(email);
   if (existing) {
-    return apiError(
-      409,
-      'EMAIL_ALREADY_EXISTS',
-      'An account with this email address already exists.'
+    // Return the same generic public response without creating a session
+    return NextResponse.json(
+      { ok: true, message: GENERIC_SIGNUP_MESSAGE },
+      { status: 202 }
     );
   }
 
@@ -45,26 +48,29 @@ export async function POST(request: NextRequest) {
     expiresAt: new Date(Date.now() + EMAIL_VERIFY_TTL_MS),
   });
 
-  const { rawToken: sessionToken, expiresAt } = await issueSessionForUser(
-    user.id,
-    false
-  );
+  const delivery = await deliverAuthTokenEmail({
+    purpose: 'email_verify',
+    toEmail: user.email,
+    rawToken: rawVerifyToken,
+  });
 
+  const issued = await issueSessionForUser(user.id, false, user.passwordHash);
   const response = NextResponse.json(
     {
-      user: toPublicUser(user),
-      ...(process.env.NODE_ENV !== 'production'
-        ? { devVerificationToken: rawVerifyToken }
-        : {}),
+      ok: true,
+      message: GENERIC_SIGNUP_MESSAGE,
+      ...(delivery.devToken ? { devVerificationToken: delivery.devToken } : {}),
     },
-    { status: 201 }
+    { status: 202 }
   );
 
-  response.cookies.set(
-    SESSION_COOKIE_NAME,
-    sessionToken,
-    getSessionCookieOptions(expiresAt)
-  );
+  if (issued) {
+    response.cookies.set(
+      SESSION_COOKIE_NAME,
+      issued.rawToken,
+      getSessionCookieOptions(issued.expiresAt)
+    );
+  }
 
   return response;
 }

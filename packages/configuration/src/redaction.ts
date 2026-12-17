@@ -1,4 +1,4 @@
-const SENSITIVE_KEY_PATTERN = /(?:token|secret|password|passwd|key)/i;
+const SENSITIVE_KEY_PATTERN = /(?:token|secret|password|passwd|key|auth_config)/i;
 const URL_PASSWORD_SENTINEL = '__PATHIXO_REDACTED__';
 
 export function isSensitiveKey(key: string): boolean {
@@ -18,7 +18,30 @@ export function redactUrlPassword(value: string): string {
     parsed.password = URL_PASSWORD_SENTINEL;
     return parsed.toString().replace(URL_PASSWORD_SENTINEL, '[REDACTED]');
   } catch {
-    return value.replace(/([a-z][a-z0-9+.-]*:\/\/[^:/@\s]*:)[^@\s]+(@)/gi, '$1[REDACTED]$2');
+    const schemeMatch = /^([a-z][a-z0-9+.-]*:\/\/)(.*)$/i.exec(value);
+    if (!schemeMatch) {
+      return '[REDACTED]';
+    }
+    const prefix = schemeMatch[1] ?? '';
+    const remainder = schemeMatch[2] ?? '';
+    const delimiterIdx = remainder.search(/[/?#]/);
+    const authority = delimiterIdx === -1 ? remainder : remainder.slice(0, delimiterIdx);
+    const suffix = delimiterIdx === -1 ? '' : remainder.slice(delimiterIdx);
+
+    const lastAtIdx = authority.lastIndexOf('@');
+    if (lastAtIdx === -1) {
+      return value;
+    }
+
+    const userinfo = authority.slice(0, lastAtIdx);
+    const hostPart = authority.slice(lastAtIdx + 1);
+    const colonIdx = userinfo.indexOf(':');
+    if (colonIdx === -1 || !hostPart || /\s/.test(userinfo)) {
+      return '[REDACTED]';
+    }
+
+    const username = userinfo.slice(0, colonIdx);
+    return `${prefix}${username}:[REDACTED]@${hostPart}${suffix}`;
   }
 }
 
