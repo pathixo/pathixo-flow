@@ -29,10 +29,15 @@ export async function POST(request: NextRequest) {
     return apiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
   }
 
-  const { rawToken, expiresAt } = await issueSessionForUser(
+  const issued = await issueSessionForUser(
     user.id,
-    rememberDevice
+    rememberDevice,
+    user.passwordHash
   );
+  if (!issued) {
+    return apiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
+  }
+  const { rawToken, expiresAt } = issued;
 
   const response = NextResponse.json(
     { user: toPublicUser(user) },

@@ -16,7 +16,11 @@ export const signupSchema = z.object({
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters.')
-    .max(128, 'Password must be 128 characters or fewer.'),
+    .max(128, 'Password must be 128 characters or fewer.')
+    .regex(/[A-Z]/, 'Password must include at least one uppercase letter.')
+    .regex(/[a-z]/, 'Password must include at least one lowercase letter.')
+    .regex(/[0-9]/, 'Password must include at least one number.')
+    .regex(/[^A-Za-z0-9\s]/, 'Password must include at least one special character.'),
 });
 
 export const loginSchema = z.object({
@@ -47,7 +51,11 @@ export const resetPasswordSchema = z.object({
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters.')
-    .max(128, 'Password must be 128 characters or fewer.'),
+    .max(128, 'Password must be 128 characters or fewer.')
+    .regex(/[A-Z]/, 'Password must include at least one uppercase letter.')
+    .regex(/[a-z]/, 'Password must include at least one lowercase letter.')
+    .regex(/[0-9]/, 'Password must include at least one number.')
+    .regex(/[^A-Za-z0-9\s]/, 'Password must include at least one special character.'),
 });
 
 export const verifyEmailSchema = z.object({

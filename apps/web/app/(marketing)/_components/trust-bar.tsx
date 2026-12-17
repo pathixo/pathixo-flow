@@ -46,7 +46,7 @@ export function TrustBar() {
   return (
     <div className="w-full border-b border-border/40 bg-[#08090A] py-12">
       <MarketingContainer>
-        <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-text-muted mb-8">
+        <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8A8D96] mb-8">
           Engineered for Production Infrastructure
         </p>
 
@@ -64,7 +64,7 @@ export function TrustBar() {
                 <span className="text-xs font-semibold text-text-primary tracking-tight">
                   {item.name}
                 </span>
-                <span className="text-[10px] text-text-muted mt-0.5 line-clamp-1">
+                <span className="text-[10px] text-[#8A8D96] mt-0.5 line-clamp-1">
                   {item.subtitle}
                 </span>
               </div>

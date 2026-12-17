@@ -5,7 +5,7 @@
 Intended foundation — **verify against repository state before changing** (do not replace technologies without a concrete reason and approved ADR):
 - **Runtime / Monorepo:** Node.js / TypeScript and `pnpm` workspaces (**Implemented** for `apps/web`, `packages/ui`, `packages/design-tokens`).
 - **Web Console:** Next.js 15 App Router (**Implemented** as `(marketing)` + `(app)` fixture shell).
-- **Persistence:** PostgreSQL (**Intended** per [`ADR-0002`](adr/0002-postgresql-persistence.md); Drizzle ORM if confirmed — **not yet implemented**).
+- **Persistence:** PostgreSQL + Drizzle ORM (**Implemented** for authentication storage/tables `users`, `sessions`, `auth_tokens` in `apps/web/lib/db/schema.ts`; **Intended** per [`ADR-0002`](adr/0002-postgresql-persistence.md) for domain persistence of leads, workflows, and usage ledger — **not yet implemented**).
 - **Async Queue:** Redis / BullMQ (**Intended** per [`ADR-0003`](adr/0003-redis-bullmq-queue.md) — **not yet implemented**).
 - **Packaging:** Docker for repeatable deployment (**Intended** — **not yet implemented**).
 - **Messaging:** Decoupled provider adapters (**Intended** — **not yet implemented**).
@@ -53,16 +53,21 @@ sequenceDiagram
 
     Source->>Ingress: Inbound Lead / Event
     Ingress->>Ingress: Validate Payload & Resolve Client
-    Ingress->>DB: Deduplicate & Persist Lead (Idempotency Key)
-    Ingress->>Queue: Enqueue Execution (Correlation ID)
+    Ingress->>DB: Deduplicate & Persist Lead + Transactional Outbox / accepted state (Idempotency Key)
+    alt Enqueue succeeds
+        Ingress->>Queue: Enqueue Execution (Correlation ID)
+    else Enqueue fails
+        Ingress-->>DB: Leave Lead in retryable accepted / outbox-pending state (recoverable on same Idempotency Key or sweeper)
+    end
     Ingress-->>Source: 202 / 200 OK (< 2s p95)
 
     Queue->>Worker: Dequeue Job
     Worker->>Worker: Evaluate Rules, Consent & Template
+    Worker->>Ledger: Persist Durable UsageEvent Intent (Pending Outcome, Rate Card Basis)
     Worker->>Adapter: Dispatch WhatsApp Message
     Adapter-->>Worker: Provider Message ID / Outcome
     Worker->>DB: Update Execution & Delivery State
-    Worker->>Ledger: Record Immutable UsageEvent (Rate Card Basis)
+    Worker->>Ledger: Reconcile UsageEvent (Billable on Accepted / Non-Billable on Failed)
 ```
 
 ---

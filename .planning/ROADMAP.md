@@ -50,6 +50,6 @@ flowchart LR
 **Goal:** Deploy the selected hybrid topology, run controlled pilot traffic, reconcile provider billing, and document operational runbooks and pilot metrics.  
 **Requirements Mapped:** `OPS-03`, `FIN-02`, `SEC-02`, `GOV-03`  
 **Exit Criteria (Success Criteria):**
-1. One complete pilot workflow is live (or evidence-based blocker documented) on the deployed profile with verified config/secrets and tested backup/restore/rollback runbooks.
+1. One complete pilot workflow is live on the deployed profile with verified config/secrets and tested backup/restore/rollback runbooks (if an unresolved blocker prevents live execution, mark Phase 14 blocked or obtain explicit owner approval to amend `GOV-03` before adopting any alternative).
 2. Negative security tests confirm zero cross-client access paths and privileged actions are audited.
 3. Billable events are attributed and reconciled against provider reports with exceptions explained, and engineering hours/KPIs (`docs/METRICS.md`) are recorded for next-cycle review.

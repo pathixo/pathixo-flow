@@ -5,6 +5,7 @@ import { and, eq, gt, isNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { authTokens, sessions, users } from '../db/schema';
+import { applyAuthMigrations } from '../db/migrate';
 import type { PublicUser, UserRole } from './schemas';
 
 export type AuthTokenPurpose = 'password_reset' | 'email_verify';
@@ -43,12 +44,13 @@ export interface AuthStore {
   }): Promise<StoredUser>;
   markEmailVerified(userId: string): Promise<void>;
   updateUserPassword(userId: string, passwordHash: string): Promise<void>;
-  createSession(input: {
+  createSessionIfPasswordMatches(input: {
     userId: string;
+    expectedPasswordHash: string;
     tokenHash: string;
     rememberDevice: boolean;
     expiresAt: Date;
-  }): Promise<StoredSession>;
+  }): Promise<StoredSession | null>;
   findValidSession(
     tokenHash: string
   ): Promise<{ session: StoredSession; user: StoredUser } | null>;
@@ -60,10 +62,11 @@ export interface AuthStore {
     tokenHash: string;
     expiresAt: Date;
   }): Promise<StoredAuthToken>;
-  consumeAuthToken(
-    purpose: AuthTokenPurpose,
-    tokenHash: string
-  ): Promise<StoredAuthToken | null>;
+  resetPasswordWithToken(
+    tokenHash: string,
+    nextPasswordHash: string
+  ): Promise<boolean>;
+  verifyEmailWithToken(tokenHash: string): Promise<boolean>;
 }
 
 export function toPublicUser(user: StoredUser): PublicUser {
@@ -86,13 +89,26 @@ function normalizeRole(role: string): UserRole {
 
 class PostgresAuthStore implements AuthStore {
   private readonly db;
+  private readonly pool: Pool;
+  private readyPromise: Promise<void> | null = null;
 
   constructor(databaseUrl: string) {
-    const pool = new Pool({ connectionString: databaseUrl });
-    this.db = drizzle(pool);
+    this.pool = new Pool({ connectionString: databaseUrl });
+    this.db = drizzle(this.pool);
+  }
+
+  private ensureSchema(): Promise<void> {
+    if (!this.readyPromise) {
+      this.readyPromise = applyAuthMigrations(this.pool).catch((err) => {
+        this.readyPromise = null;
+        throw err;
+      });
+    }
+    return this.readyPromise;
   }
 
   async findUserByEmail(email: string): Promise<StoredUser | null> {
+    await this.ensureSchema();
     const rows = await this.db
       .select()
       .from(users)
@@ -112,6 +128,7 @@ class PostgresAuthStore implements AuthStore {
   }
 
   async findUserById(id: string): Promise<StoredUser | null> {
+    await this.ensureSchema();
     const rows = await this.db
       .select()
       .from(users)
@@ -136,6 +153,7 @@ class PostgresAuthStore implements AuthStore {
     passwordHash: string;
     role?: UserRole;
   }): Promise<StoredUser> {
+    await this.ensureSchema();
     const now = new Date();
     const id = randomUUID();
     const role = input.role ?? 'operator';
@@ -168,6 +186,7 @@ class PostgresAuthStore implements AuthStore {
   }
 
   async markEmailVerified(userId: string): Promise<void> {
+    await this.ensureSchema();
     const now = new Date();
     await this.db
       .update(users)
@@ -176,48 +195,64 @@ class PostgresAuthStore implements AuthStore {
   }
 
   async updateUserPassword(userId: string, passwordHash: string): Promise<void> {
+    await this.ensureSchema();
     await this.db
       .update(users)
       .set({ passwordHash, updatedAt: new Date() })
       .where(eq(users.id, userId));
   }
 
-  async createSession(input: {
+  async createSessionIfPasswordMatches(input: {
     userId: string;
+    expectedPasswordHash: string;
     tokenHash: string;
     rememberDevice: boolean;
     expiresAt: Date;
-  }): Promise<StoredSession> {
-    const id = randomUUID();
-    const now = new Date();
-    const inserted = await this.db
-      .insert(sessions)
-      .values({
-        id,
-        userId: input.userId,
-        tokenHash: input.tokenHash,
-        rememberDevice: input.rememberDevice,
-        expiresAt: input.expiresAt,
-        createdAt: now,
-      })
-      .returning();
-    const row = inserted[0];
-    if (!row) {
-      throw new Error('Failed to create session.');
-    }
-    return {
-      id: row.id,
-      userId: row.userId,
-      tokenHash: row.tokenHash,
-      rememberDevice: row.rememberDevice,
-      expiresAt: row.expiresAt.toISOString(),
-      createdAt: row.createdAt.toISOString(),
-    };
+  }): Promise<StoredSession | null> {
+    await this.ensureSchema();
+    return this.db.transaction(async (tx) => {
+      const userRows = await tx
+        .select({ passwordHash: users.passwordHash })
+        .from(users)
+        .where(eq(users.id, input.userId))
+        .limit(1);
+      const userRow = userRows[0];
+      if (!userRow || userRow.passwordHash !== input.expectedPasswordHash) {
+        return null;
+      }
+
+      const id = randomUUID();
+      const now = new Date();
+      const inserted = await tx
+        .insert(sessions)
+        .values({
+          id,
+          userId: input.userId,
+          tokenHash: input.tokenHash,
+          rememberDevice: input.rememberDevice,
+          expiresAt: input.expiresAt,
+          createdAt: now,
+        })
+        .returning();
+      const row = inserted[0];
+      if (!row) {
+        throw new Error('Failed to create session.');
+      }
+      return {
+        id: row.id,
+        userId: row.userId,
+        tokenHash: row.tokenHash,
+        rememberDevice: row.rememberDevice,
+        expiresAt: row.expiresAt.toISOString(),
+        createdAt: row.createdAt.toISOString(),
+      };
+    });
   }
 
   async findValidSession(
     tokenHash: string
   ): Promise<{ session: StoredSession; user: StoredUser } | null> {
+    await this.ensureSchema();
     const rows = await this.db
       .select({ session: sessions, user: users })
       .from(sessions)
@@ -254,10 +289,12 @@ class PostgresAuthStore implements AuthStore {
   }
 
   async deleteSessionByTokenHash(tokenHash: string): Promise<void> {
+    await this.ensureSchema();
     await this.db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
   }
 
   async deleteUserSessions(userId: string): Promise<void> {
+    await this.ensureSchema();
     await this.db.delete(sessions).where(eq(sessions.userId, userId));
   }
 
@@ -267,6 +304,7 @@ class PostgresAuthStore implements AuthStore {
     tokenHash: string;
     expiresAt: Date;
   }): Promise<StoredAuthToken> {
+    await this.ensureSchema();
     const id = randomUUID();
     const now = new Date();
     const inserted = await this.db
@@ -295,36 +333,64 @@ class PostgresAuthStore implements AuthStore {
     };
   }
 
-  async consumeAuthToken(
-    purpose: AuthTokenPurpose,
-    tokenHash: string
-  ): Promise<StoredAuthToken | null> {
-    const now = new Date();
-    const updated = await this.db
-      .update(authTokens)
-      .set({ usedAt: now })
-      .where(
-        and(
-          eq(authTokens.purpose, purpose),
-          eq(authTokens.tokenHash, tokenHash),
-          isNull(authTokens.usedAt),
-          gt(authTokens.expiresAt, now)
+  async resetPasswordWithToken(
+    tokenHash: string,
+    nextPasswordHash: string
+  ): Promise<boolean> {
+    await this.ensureSchema();
+    return this.db.transaction(async (tx) => {
+      const now = new Date();
+      const updated = await tx
+        .update(authTokens)
+        .set({ usedAt: now })
+        .where(
+          and(
+            eq(authTokens.purpose, 'password_reset'),
+            eq(authTokens.tokenHash, tokenHash),
+            isNull(authTokens.usedAt),
+            gt(authTokens.expiresAt, now)
+          )
         )
-      )
-      .returning();
+        .returning();
 
-    const row = updated[0];
-    if (!row) return null;
+      const row = updated[0];
+      if (!row) return false;
 
-    return {
-      id: row.id,
-      userId: row.userId,
-      purpose,
-      tokenHash: row.tokenHash,
-      expiresAt: row.expiresAt.toISOString(),
-      usedAt: row.usedAt ? row.usedAt.toISOString() : null,
-      createdAt: row.createdAt.toISOString(),
-    };
+      await tx
+        .update(users)
+        .set({ passwordHash: nextPasswordHash, updatedAt: now })
+        .where(eq(users.id, row.userId));
+      await tx.delete(sessions).where(eq(sessions.userId, row.userId));
+      return true;
+    });
+  }
+
+  async verifyEmailWithToken(tokenHash: string): Promise<boolean> {
+    await this.ensureSchema();
+    return this.db.transaction(async (tx) => {
+      const now = new Date();
+      const updated = await tx
+        .update(authTokens)
+        .set({ usedAt: now })
+        .where(
+          and(
+            eq(authTokens.purpose, 'email_verify'),
+            eq(authTokens.tokenHash, tokenHash),
+            isNull(authTokens.usedAt),
+            gt(authTokens.expiresAt, now)
+          )
+        )
+        .returning();
+
+      const row = updated[0];
+      if (!row) return false;
+
+      await tx
+        .update(users)
+        .set({ emailVerifiedAt: now, updatedAt: now })
+        .where(eq(users.id, row.userId));
+      return true;
+    });
   }
 }
 
@@ -345,17 +411,13 @@ class LocalFileAuthStore implements AuthStore {
     if (!existsSync(this.filePath)) {
       return { users: [], sessions: [], tokens: [] };
     }
-    try {
-      const raw = readFileSync(this.filePath, 'utf8');
-      const parsed = JSON.parse(raw) as Partial<LocalDevData>;
-      return {
-        users: Array.isArray(parsed.users) ? parsed.users : [],
-        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-        tokens: Array.isArray(parsed.tokens) ? parsed.tokens : [],
-      };
-    } catch {
-      return { users: [], sessions: [], tokens: [] };
-    }
+    const raw = readFileSync(this.filePath, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<LocalDevData>;
+    return {
+      users: Array.isArray(parsed.users) ? parsed.users : [],
+      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      tokens: Array.isArray(parsed.tokens) ? parsed.tokens : [],
+    };
   }
 
   private write(data: LocalDevData): void {
@@ -418,13 +480,18 @@ class LocalFileAuthStore implements AuthStore {
     }
   }
 
-  async createSession(input: {
+  async createSessionIfPasswordMatches(input: {
     userId: string;
+    expectedPasswordHash: string;
     tokenHash: string;
     rememberDevice: boolean;
     expiresAt: Date;
-  }): Promise<StoredSession> {
+  }): Promise<StoredSession | null> {
     const data = this.read();
+    const user = data.users.find((u) => u.id === input.userId);
+    if (!user || user.passwordHash !== input.expectedPasswordHash) {
+      return null;
+    }
     const session: StoredSession = {
       id: randomUUID(),
       userId: input.userId,
@@ -485,23 +552,49 @@ class LocalFileAuthStore implements AuthStore {
     return token;
   }
 
-  async consumeAuthToken(
-    purpose: AuthTokenPurpose,
-    tokenHash: string
-  ): Promise<StoredAuthToken | null> {
+  async resetPasswordWithToken(
+    tokenHash: string,
+    nextPasswordHash: string
+  ): Promise<boolean> {
     const data = this.read();
     const nowMs = Date.now();
     const token = data.tokens.find(
       (t) =>
-        t.purpose === purpose &&
+        t.purpose === 'password_reset' &&
         t.tokenHash === tokenHash &&
         t.usedAt === null &&
         Date.parse(t.expiresAt) > nowMs
     );
-    if (!token) return null;
-    token.usedAt = new Date().toISOString();
+    if (!token) return false;
+    const user = data.users.find((u) => u.id === token.userId);
+    if (!user) return false;
+
+    token.usedAt = new Date(nowMs).toISOString();
+    user.passwordHash = nextPasswordHash;
+    data.sessions = data.sessions.filter((s) => s.userId !== token.userId);
     this.write(data);
-    return token;
+    return true;
+  }
+
+  async verifyEmailWithToken(tokenHash: string): Promise<boolean> {
+    const data = this.read();
+    const nowMs = Date.now();
+    const token = data.tokens.find(
+      (t) =>
+        t.purpose === 'email_verify' &&
+        t.tokenHash === tokenHash &&
+        t.usedAt === null &&
+        Date.parse(t.expiresAt) > nowMs
+    );
+    if (!token) return false;
+    const user = data.users.find((u) => u.id === token.userId);
+    if (!user) return false;
+
+    const nowIso = new Date(nowMs).toISOString();
+    token.usedAt = nowIso;
+    user.emailVerifiedAt = nowIso;
+    this.write(data);
+    return true;
   }
 }
 

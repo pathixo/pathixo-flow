@@ -11,22 +11,19 @@ export async function POST(request: NextRequest) {
   const parsed = await parseJsonBody(request, resetPasswordSchema);
   if (!parsed.ok) return parsed.response;
 
+  const nextHash = await hashPassword(parsed.data.password);
   const store = getAuthStore();
-  const consumed = await store.consumeAuthToken(
-    'password_reset',
-    hashToken(parsed.data.token)
+  const updated = await store.resetPasswordWithToken(
+    hashToken(parsed.data.token),
+    nextHash
   );
-  if (!consumed) {
+  if (!updated) {
     return apiError(
       400,
       'INVALID_OR_EXPIRED_TOKEN',
       'Reset token is invalid or has expired.'
     );
   }
-
-  const nextHash = await hashPassword(parsed.data.password);
-  await store.updateUserPassword(consumed.userId, nextHash);
-  await store.deleteUserSessions(consumed.userId);
 
   return NextResponse.json({ ok: true }, { status: 200 });
 }

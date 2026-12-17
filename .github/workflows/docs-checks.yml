@@ -35,13 +35,13 @@ jobs:
       - name: Check Internal Markdown Links (Fail Hard)
         uses: lycheeverse/lychee-action@v2
         with:
-          args: '--offline --no-progress --exclude-path node_modules --exclude-path .next --exclude-path .git "**/*.md"'
+          args: '--offline --no-progress --exclude-path node_modules --exclude-path "(^|/)\\.next(/|$)" --exclude-path "(^|/)\\.git(/|$)" "**/*.md"'
           fail: true
 
       - name: Check External Markdown Links (Report Only)
         uses: lycheeverse/lychee-action@v2
         with:
-          args: '--no-progress --exclude-path node_modules --exclude-path .next --exclude-path .git "**/*.md"'
+          args: '--no-progress --exclude-path node_modules --exclude-path "(^|/)\\.next(/|$)" --exclude-path "(^|/)\\.git(/|$)" "**/*.md"'
           fail: false
 
       - name: Setup Node.js

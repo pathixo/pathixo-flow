@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { ArrowRight, Mail } from 'lucide-react';
+import { MARKETING_FOCUS_RING } from './nav-links';
 
 export function FinalCta() {
   return (
@@ -17,27 +18,17 @@ export function FinalCta() {
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <a
             href="mailto:contact@pathixo.com?subject=Automation%20Assessment%20Request"
-            className="w-full sm:w-auto"
+            className={`w-full sm:w-auto h-11 px-6 rounded-lg bg-white text-black text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-neutral-200 transition-colors shadow-lg ${MARKETING_FOCUS_RING}`}
           >
-            <button
-              type="button"
-              className="w-full sm:w-auto h-11 px-6 rounded-lg bg-white text-black text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-neutral-200 transition-colors shadow-lg"
-            >
-              Request an assessment
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            Request an assessment
+            <ArrowRight className="h-4 w-4" />
           </a>
           <a
             href="mailto:contact@pathixo.com?subject=Technical%20Inquiry"
-            className="w-full sm:w-auto"
+            className={`w-full sm:w-auto h-11 px-6 rounded-lg border border-[#25272B] bg-[#121418] text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-[#1B1D21] transition-colors ${MARKETING_FOCUS_RING}`}
           >
-            <button
-              type="button"
-              className="w-full sm:w-auto h-11 px-6 rounded-lg border border-[#25272B] bg-[#121418] text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-[#1B1D21] transition-colors"
-            >
-              <Mail className="h-4 w-4 text-[#A0A2A8]" />
-              Talk to our team
-            </button>
+            <Mail className="h-4 w-4 text-[#A0A2A8]" />
+            Talk to our team
           </a>
         </div>
       </div>

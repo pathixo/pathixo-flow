@@ -29,7 +29,7 @@
 
 ### Operations & Reliability (`OPS`)
 - [ ] **OPS-01**: Runtime emits structured JSON logs with correlation IDs, exposes health checks, surfaces queue depth and job age, and enforces bounded retries with dead-letter state.
-- [ ] **OPS-02**: Internal operators and engineers can inspect execution details/failures and trigger permission-controlled, audited retry/replay.
+- [ ] **OPS-02**: Internal operators and engineers can inspect execution details/failures and trigger permission-controlled, audited retry/replay through the `(app)` console protected by both the implemented session guard and role-based authorization controls. Keep `(app)` fixture-only until authorization/RBAC guards are implemented—never connect real client data, execution records, or retry/replay controls to an unguarded interface.
 - [ ] **OPS-03**: Selected hybrid deployment profile is deployed with verified production config/secrets and documented, tested deployment, backup/restore, and rollback/recovery runbooks.
 
 ### Financial Metering (`FIN`)
@@ -45,7 +45,7 @@
 ## P1 Requirements (Deferred Post-Pilot)
 
 - Internal operator RBAC roles and expanded console audit views.
-- `(auth)` route group (`#18`) and authentication guard on `(app)` console.
+- Internal operator RBAC roles, authorization guard for real client data, and expanded console audit views (`(auth)` pages and workspace session guard are implemented; console remains fixture-only until RBAC/authorization lands).
 - Marketing accessibility remediation (`docs/ACCESSIBILITY_AUDIT.md`) and Phase 10 web closeout (`#24`).
 - Repeatable client deployment packs, usage/cost reporting, and reconciliation exports.
 - Email automation service (`apps/email-automation`) where validated.

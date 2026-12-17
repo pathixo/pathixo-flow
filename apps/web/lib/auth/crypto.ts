@@ -23,7 +23,13 @@ export async function verifyPassword(
 
   const salt = parts[1];
   const expectedHex = parts[2];
-  if (!salt || !expectedHex) {
+  if (
+    !salt ||
+    !expectedHex ||
+    !/^[0-9a-f]+$/i.test(salt) ||
+    !/^[0-9a-f]+$/i.test(expectedHex) ||
+    expectedHex.length !== SCRYPT_KEY_LENGTH * 2
+  ) {
     return false;
   }
 
