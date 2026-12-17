@@ -3,13 +3,15 @@
 import * as React from 'react';
 import Link from 'next/link';
 import {
-  LayoutDashboard,
-  GitBranch,
-  MessageSquare,
-  Mail,
-  Receipt,
   Activity,
+  GitBranch,
+  LayoutDashboard,
+  Mail,
+  MessageSquare,
+  PlayCircle,
   Settings,
+  Users,
+  Wallet,
 } from 'lucide-react';
 import { cn } from '@pathixo/ui';
 import {
@@ -24,9 +26,11 @@ export const CONSOLE_FOCUS_RING =
 const NAV_ICONS: Record<ConsoleNavItem['id'], React.ComponentType<{ className?: string }>> = {
   overview: LayoutDashboard,
   workflows: GitBranch,
+  executions: PlayCircle,
   whatsapp: MessageSquare,
   email: Mail,
-  ledger: Receipt,
+  contacts: Users,
+  ledger: Wallet,
   operations: Activity,
   settings: Settings,
 };
@@ -43,13 +47,19 @@ export function ConsoleNavLinks({
   onNavigate,
 }: ConsoleNavLinksProps) {
   return (
-    <nav className="flex flex-col gap-4 px-2.5 py-3" aria-label="Workspace navigation">
-      {CONSOLE_NAV_GROUPS.map((group) => {
+    <nav className="flex flex-col gap-3 px-2.5 py-3" aria-label="Workspace navigation">
+      {CONSOLE_NAV_GROUPS.map((group, groupIndex) => {
         const items = CONSOLE_NAV_ITEMS.filter((item) => item.group === group.key);
         if (items.length === 0) return null;
 
         return (
-          <div key={group.key} className="flex flex-col gap-0.5">
+          <div
+            key={group.key}
+            className={cn(
+              'flex flex-col gap-0.5',
+              groupIndex > 0 && 'border-t border-border-subtle pt-3'
+            )}
+          >
             {group.label && !collapsed && (
               <div className="px-2.5 pb-1 text-xs font-medium uppercase tracking-wider text-text-secondary">
                 {group.label}
@@ -57,7 +67,10 @@ export function ConsoleNavLinks({
             )}
             {items.map((item) => {
               const Icon = NAV_ICONS[item.id];
-              const isActive = pathname === item.href;
+              const isActive =
+                item.href === '/workspace'
+                  ? pathname === '/workspace'
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
@@ -66,7 +79,7 @@ export function ConsoleNavLinks({
                   {...(onNavigate ? { onClick: onNavigate } : {})}
                   {...(collapsed ? { title: item.label, 'aria-label': item.label } : {})}
                   className={cn(
-                    'flex min-h-9 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
+                    'flex min-h-9 items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
                     CONSOLE_FOCUS_RING,
                     isActive
                       ? 'bg-brand-subtle text-text-primary'
@@ -74,13 +87,20 @@ export function ConsoleNavLinks({
                     collapsed && 'justify-center px-2'
                   )}
                 >
-                  <Icon
-                    className={cn(
-                      'h-4 w-4 shrink-0',
-                      isActive ? 'text-brand' : 'text-text-secondary'
-                    )}
-                  />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Icon
+                      className={cn(
+                        'h-4 w-4 shrink-0',
+                        isActive ? 'text-brand' : 'text-text-secondary'
+                      )}
+                    />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </span>
+                  {!collapsed && item.badge && (
+                    <span className="shrink-0 rounded border border-border bg-surface px-1.5 py-0.5 text-xs font-normal text-text-secondary">
+                      {item.badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}

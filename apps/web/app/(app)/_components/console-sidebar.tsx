@@ -12,12 +12,33 @@ import {
 } from '@pathixo/ui';
 import { CONSOLE_FOCUS_RING, ConsoleNavLinks } from './console-nav-links';
 
+export interface ConsoleUserSummary {
+  name: string;
+  email: string;
+  role: 'operator' | 'lead' | 'admin';
+}
+
+export function getUserInitials(name?: string): string {
+  if (!name) return 'OP';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'OP';
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
+}
+
+function formatRoleLabel(role?: ConsoleUserSummary['role']): string {
+  if (role === 'admin') return 'Workspace Admin';
+  if (role === 'lead') return 'Engineering Lead';
+  return 'Platform Engineer';
+}
+
 interface ConsoleSidebarProps {
   pathname: string;
   collapsed: boolean;
   onToggleCollapse: () => void;
   mobileOpen: boolean;
   onMobileOpenChange: (open: boolean) => void;
+  user?: ConsoleUserSummary;
 }
 
 function SidebarWorkspaceBlock({ collapsed }: { collapsed: boolean }) {
@@ -33,7 +54,17 @@ function SidebarWorkspaceBlock({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-function SidebarOperatorFooter({ collapsed }: { collapsed: boolean }) {
+function SidebarOperatorFooter({
+  collapsed,
+  user,
+}: {
+  collapsed: boolean;
+  user?: ConsoleUserSummary;
+}) {
+  const initials = getUserInitials(user?.name);
+  const displayName = user?.name ?? 'Operations';
+  const roleLabel = formatRoleLabel(user?.role);
+
   return (
     <div className="shrink-0 border-t border-border p-3">
       <div
@@ -46,15 +77,15 @@ function SidebarOperatorFooter({ collapsed }: { collapsed: boolean }) {
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-brand-subtle text-xs font-semibold text-brand"
           aria-hidden="true"
         >
-          OP
+          {initials}
         </div>
         {!collapsed && (
           <div className="min-w-0">
             <div className="truncate text-sm font-medium text-text-primary">
-              Operations
+              {displayName}
             </div>
             <div className="truncate text-xs text-text-secondary">
-              Platform Engineer
+              {roleLabel}
             </div>
           </div>
         )}
@@ -69,6 +100,7 @@ export function ConsoleSidebar({
   onToggleCollapse,
   mobileOpen,
   onMobileOpenChange,
+  user,
 }: ConsoleSidebarProps) {
   const closedByBreakpointRef = React.useRef(false);
 
@@ -148,7 +180,7 @@ export function ConsoleSidebar({
           <ConsoleNavLinks pathname={pathname} collapsed={collapsed} />
         </div>
 
-        <SidebarOperatorFooter collapsed={collapsed} />
+        <SidebarOperatorFooter collapsed={collapsed} {...(user ? { user } : {})} />
       </aside>
 
       {/* Mobile Overlay Drawer via Radix Drawer */}
@@ -188,7 +220,7 @@ export function ConsoleSidebar({
             />
           </div>
 
-          <SidebarOperatorFooter collapsed={false} />
+          <SidebarOperatorFooter collapsed={false} {...(user ? { user } : {})} />
         </DrawerContent>
       </Drawer>
     </>

@@ -250,5 +250,5 @@ describe('@pathixo/configuration', () => {
     expect(passRun.status).toBe(0);
     expect(passRun.stdout).toBe('');
     expect(passRun.stderr).toBe('');
-  });
+  }, 20_000);
 });

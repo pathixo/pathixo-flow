@@ -11,12 +11,12 @@
   --token-text-secondary: rgb(104 113 107);
   --token-text-muted: rgb(99 107 101);
   --token-scrim: rgb(8 9 10);
-  --token-brand: rgb(184 92 56);
-  --token-brand-hover: rgb(158 77 44);
+  --token-brand: rgb(168 79 44);
+  --token-brand-hover: rgb(146 67 36);
   --token-brand-subtle: rgb(248 239 234);
   --token-success: rgb(47 125 91);
   --token-success-bg: rgb(237 246 241);
-  --token-warning: rgb(166 106 31);
+  --token-warning: rgb(143 89 19);
   --token-warning-bg: rgb(251 244 235);
   --token-danger: rgb(181 71 71);
   --token-danger-bg: rgb(251 239 239);
