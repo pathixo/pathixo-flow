@@ -9,6 +9,7 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
+  DrawerDescription,
 } from '@pathixo/ui';
 import { MARKETING_FOCUS_RING, type NavLinkItem } from './nav-links';
 
@@ -49,6 +50,9 @@ export function MobileNav({ links, activeSection = '' }: MobileNavProps) {
                   Flow <span className="text-[#82848C] font-normal text-xs">by Pathixo</span>
                 </DrawerTitle>
               </div>
+              <DrawerDescription className="sr-only">
+                Navigation links and account access menu
+              </DrawerDescription>
             </DrawerHeader>
 
             <nav className="mt-6 flex flex-col space-y-1" aria-label="Primary navigation">

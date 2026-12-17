@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { MarketingContainer } from './marketing-container';
 import { DashboardPreview } from './dashboard-preview';
+import { MARKETING_FOCUS_RING } from './nav-links';
 
 export function HeroSection() {
   return (
@@ -23,22 +24,18 @@ export function HeroSection() {
 
           {/* Dual Action Buttons (Left Aligned) */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
-            <a href="#cta">
-              <button
-                type="button"
-                className="w-full sm:w-auto h-11 px-6 rounded-lg bg-white text-black text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-200 transition-colors shadow-lg"
-              >
-                Request an assessment
-                <ArrowRight className="h-4 w-4" />
-              </button>
+            <a
+              href="#cta"
+              className={`w-full sm:w-auto h-11 px-6 rounded-lg bg-white text-black text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-neutral-200 transition-colors shadow-lg ${MARKETING_FOCUS_RING}`}
+            >
+              Request an assessment
+              <ArrowRight className="h-4 w-4" />
             </a>
-            <a href="#capabilities">
-              <button
-                type="button"
-                className="w-full sm:w-auto h-11 px-6 rounded-lg border border-[#25272B] bg-[#121418] text-white text-sm font-medium hover:bg-[#1B1D21] transition-colors"
-              >
-                Explore the platform
-              </button>
+            <a
+              href="#capabilities"
+              className={`w-full sm:w-auto h-11 px-6 rounded-lg border border-[#25272B] bg-[#121418] text-white text-sm font-medium inline-flex items-center justify-center hover:bg-[#1B1D21] transition-colors ${MARKETING_FOCUS_RING}`}
+            >
+              Explore the platform
             </a>
           </div>
         </div>

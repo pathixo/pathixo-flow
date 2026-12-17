@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   ChevronDown,
 } from 'lucide-react';
+import { MARKETING_FOCUS_RING } from './nav-links';
 
 export function DashboardPreview() {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -111,14 +112,14 @@ export function DashboardPreview() {
             </div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-xs font-semibold text-white tracking-tight">Pathixo Flow</span>
-              <span className="text-[10px] text-[#747780] font-mono hidden sm:inline">v2.0</span>
+              <span className="text-[10px] text-[#8A8D96] font-mono hidden sm:inline">v2.0</span>
             </div>
           </div>
 
           {/* Center Search / Command Bar */}
-          <div className="hidden sm:flex items-center justify-between w-96 px-3 py-1.5 rounded-lg border border-[#262930] bg-[#14161B] text-[#747780] shadow-inner">
+          <div className="hidden sm:flex items-center justify-between w-96 px-3 py-1.5 rounded-lg border border-[#262930] bg-[#14161B] text-[#8A8D96] shadow-inner">
             <div className="flex items-center gap-2">
-              <Search className="h-3.5 w-3.5 text-[#747780]" />
+              <Search className="h-3.5 w-3.5 text-[#8A8D96]" />
               <span className="text-[11px] text-[#8A8D96]">Search workflows, templates, executions...</span>
             </div>
             <kbd className="px-1.5 py-0.5 rounded bg-[#1D2026] border border-[#2C3038] text-[9px] font-mono text-[#A0A2A8]">
@@ -135,7 +136,7 @@ export function DashboardPreview() {
 
             <button
               type="button"
-              className="relative p-1.5 rounded-md border border-[#22252B] bg-[#14161B] text-[#A0A2A8] hover:text-white transition-colors"
+              className={`relative p-1.5 rounded-md border border-[#22252B] bg-[#14161B] text-[#A0A2A8] hover:text-white transition-colors ${MARKETING_FOCUS_RING}`}
               aria-label="Notifications"
             >
               <Bell className="h-3.5 w-3.5" />
@@ -155,7 +156,7 @@ export function DashboardPreview() {
           {/* Left Sidebar */}
           <aside className="w-full md:w-52 border-b md:border-b-0 md:border-r border-[#22252B] bg-[#0C0E11]/80 p-3 flex flex-col justify-between">
             <div className="space-y-1">
-              <div className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-[#63666F]">
+              <div className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-[#8A8D96]">
                 Main Menu
               </div>
 
@@ -172,7 +173,7 @@ export function DashboardPreview() {
                   <GitBranch className="h-3.5 w-3.5 text-[#8A8D96]" />
                   <span>Workflows</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#747780] px-1.5 py-0.2 rounded bg-[#181A20]">12</span>
+                <span className="text-[10px] font-mono text-[#8A8D96] px-1.5 py-0.2 rounded bg-[#181A20]">12</span>
               </div>
 
               <div className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-[#A0A2A8] hover:text-white hover:bg-white/[0.04] transition-colors">
@@ -180,7 +181,7 @@ export function DashboardPreview() {
                   <MessageSquare className="h-3.5 w-3.5 text-[#25D366]" />
                   <span>WhatsApp</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#747780] px-1.5 py-0.2 rounded bg-[#181A20]">4.2k</span>
+                <span className="text-[10px] font-mono text-[#8A8D96] px-1.5 py-0.2 rounded bg-[#181A20]">4.2k</span>
               </div>
 
               <div className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-[#A0A2A8] hover:text-white hover:bg-white/[0.04] transition-colors">
@@ -188,7 +189,7 @@ export function DashboardPreview() {
                   <Mail className="h-3.5 w-3.5 text-sky-400" />
                   <span>Email</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#747780] px-1.5 py-0.2 rounded bg-[#181A20]">1.8k</span>
+                <span className="text-[10px] font-mono text-[#8A8D96] px-1.5 py-0.2 rounded bg-[#181A20]">1.8k</span>
               </div>
 
               <div className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-[#A0A2A8] hover:text-white hover:bg-white/[0.04] transition-colors">
@@ -204,7 +205,7 @@ export function DashboardPreview() {
                   <Users className="h-3.5 w-3.5 text-[#8A8D96]" />
                   <span>Clients</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#747780] px-1.5 py-0.2 rounded bg-[#181A20]">8</span>
+                <span className="text-[10px] font-mono text-[#8A8D96] px-1.5 py-0.2 rounded bg-[#181A20]">8</span>
               </div>
             </div>
 
@@ -213,9 +214,9 @@ export function DashboardPreview() {
               <div className="p-2 rounded-lg border border-[#262930] bg-[#121418] flex items-center justify-between">
                 <div className="truncate">
                   <div className="text-[11px] font-medium text-white truncate">Acme Enterprise</div>
-                  <div className="text-[9px] text-[#747780]">Tier 2 Production</div>
+                  <div className="text-[9px] text-[#8A8D96]">Tier 2 Production</div>
                 </div>
-                <ChevronDown className="h-3 w-3 text-[#747780] shrink-0" />
+                <ChevronDown className="h-3 w-3 text-[#8A8D96] shrink-0" />
               </div>
             </div>
           </aside>
@@ -234,10 +235,10 @@ export function DashboardPreview() {
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#262930] bg-[#14161B] text-[11px] text-[#A0A2A8]">
                   <span>Last 7 days</span>
-                  <ChevronDown className="h-3 w-3 text-[#747780]" />
+                  <ChevronDown className="h-3 w-3 text-[#8A8D96]" />
                 </div>
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#262930] bg-[#14161B] text-[11px] text-[#A0A2A8]">
-                  <SlidersHorizontal className="h-3 w-3 text-[#747780]" />
+                  <SlidersHorizontal className="h-3 w-3 text-[#8A8D96]" />
                   <span>Filter</span>
                 </div>
               </div>
@@ -254,7 +255,7 @@ export function DashboardPreview() {
                   </span>
                 </div>
                 <div className="text-2xl font-bold text-white tracking-tight">24</div>
-                <div className="text-[10px] text-[#747780]">12 active workflows</div>
+                <div className="text-[10px] text-[#8A8D96]">12 active workflows</div>
               </div>
 
               {/* Card 2: Executions */}
@@ -266,7 +267,7 @@ export function DashboardPreview() {
                   </span>
                 </div>
                 <div className="text-2xl font-bold text-white tracking-tight">1,248</div>
-                <div className="text-[10px] text-[#747780]">avg 18ms latency</div>
+                <div className="text-[10px] text-[#8A8D96]">avg 18ms latency</div>
               </div>
 
               {/* Card 3: Messages Sent */}
@@ -293,7 +294,7 @@ export function DashboardPreview() {
                   </span>
                 </div>
                 <div className="text-2xl font-bold text-white tracking-tight">12</div>
-                <div className="text-[10px] text-[#747780]">0 DLQ quarantined</div>
+                <div className="text-[10px] text-[#8A8D96]">0 DLQ quarantined</div>
               </div>
             </div>
 
@@ -306,7 +307,7 @@ export function DashboardPreview() {
                     <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
                     <span className="text-xs font-semibold text-white">Execution Trend</span>
                   </div>
-                  <div className="text-[10px] font-mono text-[#747780] bg-[#181A20] px-2 py-0.5 rounded border border-[#262930]">
+                  <div className="text-[10px] font-mono text-[#8A8D96] bg-[#181A20] px-2 py-0.5 rounded border border-[#262930]">
                     Peak: 9,420 / day
                   </div>
                 </div>
@@ -334,7 +335,7 @@ export function DashboardPreview() {
                         }`}
                         style={{ height: bar.h }}
                       />
-                      <span className={`text-[10px] ${bar.active ? 'text-white font-semibold' : 'text-[#747780]'}`}>
+                      <span className={`text-[10px] ${bar.active ? 'text-white font-semibold' : 'text-[#8A8D96]'}`}>
                         {bar.day}
                       </span>
                     </div>
@@ -346,7 +347,7 @@ export function DashboardPreview() {
               <div className="lg:col-span-5 p-4 rounded-xl border border-[#22252B] bg-[#121418] flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-semibold text-white">Recent Executions</span>
-                  <a href="#workflows" className="text-[10px] text-[#A0A2A8] hover:text-white flex items-center gap-1 transition-colors">
+                  <a href="#workflows" className={`text-[10px] text-[#A0A2A8] hover:text-white flex items-center gap-1 transition-colors rounded ${MARKETING_FOCUS_RING}`}>
                     View all
                     <ArrowUpRight className="h-3 w-3" />
                   </a>
@@ -360,7 +361,7 @@ export function DashboardPreview() {
                       </div>
                       <div className="truncate">
                         <div className="text-[11px] font-medium text-white truncate">Customer follow-up</div>
-                        <div className="text-[9px] text-[#747780] font-mono">wamid.HBgL... &bull; 2m ago</div>
+                        <div className="text-[9px] text-[#8A8D96] font-mono">wamid.HBgL... &bull; 2m ago</div>
                       </div>
                     </div>
                     <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium shrink-0">
@@ -375,7 +376,7 @@ export function DashboardPreview() {
                       </div>
                       <div className="truncate">
                         <div className="text-[11px] font-medium text-white truncate">Order confirmation #482</div>
-                        <div className="text-[9px] text-[#747780] font-mono">ses.msg_98a... &bull; 5m ago</div>
+                        <div className="text-[9px] text-[#8A8D96] font-mono">ses.msg_98a... &bull; 5m ago</div>
                       </div>
                     </div>
                     <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium shrink-0">
@@ -390,7 +391,7 @@ export function DashboardPreview() {
                       </div>
                       <div className="truncate">
                         <div className="text-[11px] font-medium text-white truncate">CRM Contact Sync</div>
-                        <div className="text-[9px] text-[#747780] font-mono">hook.lead_01... &bull; 12m ago</div>
+                        <div className="text-[9px] text-[#8A8D96] font-mono">hook.lead_01... &bull; 12m ago</div>
                       </div>
                     </div>
                     <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium shrink-0">
