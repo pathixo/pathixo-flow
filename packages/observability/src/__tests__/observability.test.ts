@@ -299,4 +299,74 @@ describe('correlation ID propagation (CORE-005) & ingest-queue-worker simulation
       triggerContext.correlationId
     );
   });
+
+  it('redacts embedded URL passwords, serializes BigInt context, normalizes blank correlationId, deduplicates mixed-case headers, and guards transport failures', async () => {
+    expect(
+      redactString('Connection failed: postgres://pathixo:supersecret@localhost:5432/flow')
+    ).toBe('Connection failed: postgres://pathixo:[REDACTED]@localhost:5432/flow');
+
+    const lines: string[] = [];
+    const stdoutLogger = createLogger({
+      app: 'db-worker',
+      env: 'test',
+      transport: new StdoutTransport({
+        writer: (line) => {
+          lines.push(line);
+        },
+      }),
+    });
+
+    const ctx = createCorrelationContext({ correlationId: 'corr-active-1' });
+    runWithCorrelationContext(ctx, () => {
+      stdoutLogger.info('Processed batch', {
+        correlationId: '   ',
+        context: {
+          recordId: 9007199254740993n,
+          err: new Error('Dialed redis://default:pass123@redis.internal:6379'),
+        },
+      });
+    });
+
+    expect(lines).toHaveLength(1);
+    const parsed = JSON.parse(lines[0] as string) as StructuredLogRecord;
+    expect(parsed.correlationId).toBe('corr-active-1');
+    expect(parsed.context?.['recordId']).toBe('9007199254740993');
+    expect((parsed.context?.['err'] as Record<string, unknown>)['message']).toBe(
+      'Dialed redis://default:[REDACTED]@redis.internal:6379'
+    );
+
+    const injected = injectCorrelationHeader(
+      { 'X-Correlation-Id': 'stale-id', 'Content-Type': 'application/json' },
+      ctx
+    );
+    expect(injected).toEqual({
+      'Content-Type': 'application/json',
+      [CORRELATION_ID_HEADER]: 'corr-active-1',
+    });
+
+    const failingAsyncTransport: LogTransport = {
+      write() {
+        return Promise.reject(new Error('sink unavailable'));
+      },
+    };
+    const stderrSpy = process.stderr.write.bind(process.stderr);
+    const stderrChunks: string[] = [];
+    process.stderr.write = ((chunk: string | Uint8Array) => {
+      stderrChunks.push(typeof chunk === 'string' ? chunk : chunk.toString());
+      return true;
+    }) as typeof process.stderr.write;
+
+    try {
+      const resilientLogger = createLogger({
+        app: 'resilient',
+        env: 'test',
+        transport: failingAsyncTransport,
+      });
+      resilientLogger.error('Should not throw unhandled rejection');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(stderrChunks.some((c) => c.includes('sink unavailable'))).toBe(true);
+    } finally {
+      process.stderr.write = stderrSpy;
+    }
+  });
 });

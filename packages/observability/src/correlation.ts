@@ -97,10 +97,14 @@ export function injectCorrelationHeader(
   if (!correlationId) {
     return { ...headers };
   }
-  return {
-    ...headers,
-    [CORRELATION_ID_HEADER]: correlationId,
-  };
+  const nextHeaders: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() !== CORRELATION_ID_HEADER) {
+      nextHeaders[key] = value;
+    }
+  }
+  nextHeaders[CORRELATION_ID_HEADER] = correlationId;
+  return nextHeaders;
 }
 
 /**

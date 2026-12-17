@@ -47,6 +47,14 @@ export interface Logger {
   child(bindings: Record<string, unknown>): Logger;
 }
 
+function normalizeCorrelationId(value: string | undefined): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 function buildSafeContext(
   defaultContext: Record<string, unknown> | undefined,
   entryContext: Record<string, unknown> | undefined,
@@ -83,7 +91,8 @@ export function createLogger(options: LoggerOptions): Logger {
     }
 
     const activeCorrelation = getCorrelationContext();
-    const correlationId = entry.correlationId ?? activeCorrelation?.correlationId;
+    const correlationId =
+      normalizeCorrelationId(entry.correlationId) ?? activeCorrelation?.correlationId;
     const safeContext = buildSafeContext(
       defaultContext,
       entry.context,
@@ -102,7 +111,15 @@ export function createLogger(options: LoggerOptions): Logger {
       ...(safeContext !== undefined ? { context: safeContext } : {}),
     };
 
-    void transport.write(record);
+    try {
+      void Promise.resolve(transport.write(record)).catch((err: unknown) => {
+        const reason = err instanceof Error ? err.message : String(err);
+        process.stderr.write(`[observability] log transport write failed: ${reason}\n`);
+      });
+    } catch (err: unknown) {
+      const reason = err instanceof Error ? err.message : String(err);
+      process.stderr.write(`[observability] log transport write failed: ${reason}\n`);
+    }
   }
 
   return {

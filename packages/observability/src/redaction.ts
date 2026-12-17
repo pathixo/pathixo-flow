@@ -37,7 +37,7 @@ export function redactUrlPassword(value: string): string {
     parsed.password = URL_PASSWORD_SENTINEL;
     return parsed.toString().replace(URL_PASSWORD_SENTINEL, '[REDACTED]');
   } catch {
-    return value;
+    return value.replace(/([a-z][a-z0-9+.-]*:\/\/[^:/@\s]*:)[^@\s]+(@)/gi, '$1[REDACTED]$2');
   }
 }
 
@@ -69,6 +69,14 @@ function serializeError(error: Error, seen: WeakSet<object>): Record<string, unk
 function redactValue(value: unknown, seen: WeakSet<object>): unknown {
   if (typeof value === 'string') {
     return redactString(value);
+  }
+
+  if (typeof value === 'bigint') {
+    return value.toString();
+  }
+
+  if (typeof value === 'function' || typeof value === 'symbol') {
+    return String(value);
   }
 
   if (value === null || typeof value !== 'object') {
