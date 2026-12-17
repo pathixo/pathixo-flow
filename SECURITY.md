@@ -10,7 +10,7 @@ We provide security updates and patches for the following versions:
 
 | Version | Supported | Notes |
 | :--- | :---: | :--- |
-| `0.1.x` (Inception & Alpha) | :white_check_mark: | Active development baseline |
+| `0.2.x` / `0.1.x` | :white_check_mark: | Active development baseline (`CHANGELOG.md` `v0.2.0`+) |
 | `< 0.1.0` | :x: | Legacy / Prototype (unsupported) |
 
 ---

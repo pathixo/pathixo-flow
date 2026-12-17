@@ -1,49 +1,48 @@
 /* Pathixo Flow Design System Tokens */
 
 :root, [data-theme="light"] {
-  --color-canvas: 247 247 244;
-  --color-surface: 255 255 255;
-  --color-surface-subtle: 240 241 237;
-  --color-surface-elevated: 255 255 255;
-  --color-border: 228 231 225;
-  --color-border-subtle: 236 238 233;
-  --color-text-primary: 29 36 33;
-  --color-text-secondary: 104 113 107;
-  --color-text-muted: 99 107 101;
-  --color-scrim: 8 9 10;
-  --color-brand: 184 92 56;
-  --color-brand-hover: 158 77 44;
-  --color-brand-subtle: 248 239 234;
-  --color-success: 47 125 91;
-  --color-success-bg: 237 246 241;
-  --color-warning: 166 106 31;
-  --color-warning-bg: 251 244 235;
-  --color-danger: 181 71 71;
-  --color-danger-bg: 251 239 239;
+  --token-canvas: rgb(247 247 244);
+  --token-surface: rgb(255 255 255);
+  --token-surface-subtle: rgb(240 241 237);
+  --token-surface-elevated: rgb(255 255 255);
+  --token-border: rgb(228 231 225);
+  --token-border-subtle: rgb(236 238 233);
+  --token-text-primary: rgb(29 36 33);
+  --token-text-secondary: rgb(104 113 107);
+  --token-text-muted: rgb(99 107 101);
+  --token-scrim: rgb(8 9 10);
+  --token-brand: rgb(184 92 56);
+  --token-brand-hover: rgb(158 77 44);
+  --token-brand-subtle: rgb(248 239 234);
+  --token-success: rgb(47 125 91);
+  --token-success-bg: rgb(237 246 241);
+  --token-warning: rgb(166 106 31);
+  --token-warning-bg: rgb(251 244 235);
+  --token-danger: rgb(181 71 71);
+  --token-danger-bg: rgb(251 239 239);
   --radius-sm: 2px;
   --radius-md: 4px;
   --radius-lg: 6px;
 }
 
 [data-theme="dark"], .dark {
-  --color-canvas: 8 9 10;
-  --color-surface: 16 17 19;
-  --color-surface-subtle: 21 23 26;
-  --color-surface-elevated: 27 29 33;
-  --color-border: 37 39 43;
-  --color-border-subtle: 28 30 33;
-  --color-text-primary: 245 245 245;
-  --color-text-secondary: 160 162 168;
-  --color-text-muted: 124 128 138;
-  --color-scrim: 8 9 10;
-  --color-brand: 217 119 79;
-  --color-brand-hover: 229 139 101;
-  --color-brand-subtle: 42 26 20;
-  --color-success: 76 154 114;
-  --color-success-bg: 18 36 28;
-  --color-warning: 194 139 69;
-  --color-warning-bg: 38 29 16;
-  --color-danger: 196 91 91;
-  --color-danger-bg: 38 18 18;
+  --token-canvas: rgb(8 9 10);
+  --token-surface: rgb(16 17 19);
+  --token-surface-subtle: rgb(21 23 26);
+  --token-surface-elevated: rgb(27 29 33);
+  --token-border: rgb(37 39 43);
+  --token-border-subtle: rgb(28 30 33);
+  --token-text-primary: rgb(245 245 245);
+  --token-text-secondary: rgb(160 162 168);
+  --token-text-muted: rgb(124 128 138);
+  --token-scrim: rgb(8 9 10);
+  --token-brand: rgb(217 119 79);
+  --token-brand-hover: rgb(229 139 101);
+  --token-brand-subtle: rgb(42 26 20);
+  --token-success: rgb(76 154 114);
+  --token-success-bg: rgb(18 36 28);
+  --token-warning: rgb(194 139 69);
+  --token-warning-bg: rgb(38 29 16);
+  --token-danger: rgb(196 91 91);
+  --token-danger-bg: rgb(38 18 18);
 }
-

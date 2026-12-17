@@ -1,0 +1,54 @@
+name: Docs Checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - '.markdownlint.json'
+      - '.markdownlintignore'
+      - '.github/workflows/docs-checks.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - '.markdownlint.json'
+      - '.markdownlintignore'
+      - '.github/workflows/docs-checks.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs-checks:
+    name: Markdown Lint & Link Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Internal Markdown Links (Fail Hard)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: '--offline --no-progress --exclude-path node_modules --exclude-path .next --exclude-path .git "**/*.md"'
+          fail: true
+
+      - name: Check External Markdown Links (Report Only)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: '--no-progress --exclude-path node_modules --exclude-path .next --exclude-path .git "**/*.md"'
+          fail: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run markdownlint-cli
+        shell: bash
+        run: npx --yes markdownlint-cli "**/*.md"

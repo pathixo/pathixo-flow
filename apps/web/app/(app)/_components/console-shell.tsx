@@ -6,19 +6,43 @@ import { ConsoleSidebar } from './console-sidebar';
 import { ConsoleHeader } from './console-header';
 import { CommandPalette } from './command-palette';
 import { CONSOLE_FOCUS_RING } from './console-nav-links';
+import {
+  ConsoleThemeProvider,
+  useConsoleTheme,
+  type ConsoleTheme,
+} from './console-theme';
 
 const SIDEBAR_STORAGE_KEY = 'pathixo_console_sidebar_collapsed';
 
 interface ConsoleShellProps {
   children: React.ReactNode;
   initialCollapsed?: boolean;
+  initialTheme?: ConsoleTheme;
 }
 
 export function ConsoleShell({
   children,
   initialCollapsed = false,
+  initialTheme = 'light',
 }: ConsoleShellProps) {
+  return (
+    <ConsoleThemeProvider initialTheme={initialTheme}>
+      <ConsoleShellFrame initialCollapsed={initialCollapsed}>
+        {children}
+      </ConsoleShellFrame>
+    </ConsoleThemeProvider>
+  );
+}
+
+function ConsoleShellFrame({
+  children,
+  initialCollapsed,
+}: {
+  children: React.ReactNode;
+  initialCollapsed: boolean;
+}) {
   const pathname = usePathname();
+  const { resolvedTheme } = useConsoleTheme();
   const [collapsed, setCollapsed] = React.useState(initialCollapsed);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
@@ -43,7 +67,7 @@ export function ConsoleShell({
 
   return (
     <div
-      data-theme="light"
+      data-theme={resolvedTheme}
       className="min-h-screen bg-canvas text-text-primary flex"
     >
       <a

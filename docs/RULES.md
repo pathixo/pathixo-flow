@@ -40,13 +40,14 @@ Every interactive component, data table, and workflow view must explicitly handl
 ## 2. Backend & System Invariants
 
 ### 2.1 Security & Zero Token Leaks
-- Never commit Meta System User Tokens (`EAAG...`), App Secrets, Webhook Verify Tokens, AWS Keys, or Resend keys to Git.
-- Real international phone numbers (+91...) and customer emails are prohibited in test fixtures. Use reserved dummy test ranges (`+15550100` to `+15550199`).
+- Never commit Meta System User Tokens (`EAA...`), App Secrets, Webhook Verify Tokens, AWS Keys, or Resend keys to Git.
+- Real international phone numbers (`+91...`) and customer emails are prohibited in test fixtures. Use RFC reserved dummy test ranges (`+1 (202) 555-0100` to `+1 (202) 555-0199` / E.164 `+12025550100`–`+12025550199`).
 
 ### 2.2 Financial Metering P0
-- No outbound message may be dispatched without emitting an immutable `UsageEvent` attributed to a specific `clientId`.
-- Never hardcode pricing rates in application workflows; all rates must be derived dynamically from `@pathixo/billing-core` versioned rate cards.
+- No outbound billable dispatch may occur without emitting an immutable `UsageEvent` attributed to a specific `clientId` and resolved against a date-effective rate card.
+- Never hardcode pricing rates in `apps/`; all rates must be derived dynamically from `@pathixo/billing-core` versioned rate cards.
 
-### 2.3 Idempotency & Webhook Integrity
-- Every incoming webhook and outgoing dispatch must enforce deduplication via an `idempotencyKey`.
+### 2.3 Idempotency, Webhook Integrity & ADRs
+- Every incoming lead/webhook and outgoing dispatch must enforce deduplication via an `idempotencyKey`.
 - Webhooks must be verified cryptographically and acknowledged within 2 seconds at p95.
+- Accepted ADRs (`0001`–`0011`) are immutable; new ADRs must be numbered sequentially from `0012` onward (`docs/adr/README.md`).

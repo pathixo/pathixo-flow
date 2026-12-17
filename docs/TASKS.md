@@ -1,106 +1,62 @@
-# Pathixo Flow - Engineering Tasks & Action Items
+# Pathixo Flow — Engineering Tasks & Action Items
 
-## Milestone 1: Platform Inception & Technical Foundations
-
-### Phase 0: Technical Decisions & Inception (Current)
-- [x] Complete Inception Assessment & Project Charter (`.planning/PROJECT.md`).
-- [x] Map PRD and Financial requirements matrix (`.planning/REQUIREMENTS.md`).
-- [x] Establish Phased Execution Roadmap (`.planning/ROADMAP.md`).
-- [x] Configure CI workflows, security firewalls, and 4x/day scheduled scans (`.github/workflows/`).
-- [x] Establish High-Level Technical Specifications (`docs/PRD.md`, `ARCHITECTURE.md`, `TECHNICAL_SPECIFICATION.md`, `DECISION.md`, `SCOPE.md`).
-- [x] Author Enforceable Engineering Rules (`docs/RULES.md`).
-- [x] Rebuild Production Design Specifications (`docs/DESIGN.md`).
-- [ ] Initialize root monorepo tooling (`package.json`, `pnpm-workspace.yaml`, `tsconfig.json`).
+**Synchronized with:** Documentation Pack v1.0 (2026-12-05) and `v3.0 — 30-Day WhatsApp Lead Pilot`
 
 ---
 
-## Milestone 2: Design System & UI Component Foundation
+## Completed Foundation (`v1.0` & `v2.0`)
 
-### DS-001: Design Tokens & Base Theme
-- **Description**: Configure CSS variables / Tailwind tokens for neutral foundation (`#F7F7F4`, `#FFFFFF`, `#1D2421`, `#E4E7E1`), brand terracotta (`#B85C38`), and functional chromatic families.
-- **Priority**: P0
-- **Dependencies**: None
-- **Owner Role**: Senior Frontend Engineer / Design System Engineer
-- **Acceptance Criteria**: All tokens documented in `docs/DESIGN.md` are accessible via CSS/utility classes; WCAG 2.2 AA contrast verified.
-
-### DS-002: Core Navigation & Application Shell
-- **Description**: Implement authenticated desktop application shell with collapsible sidebar, top breadcrumbs, organization switcher, and global command palette.
-- **Priority**: P0
-- **Dependencies**: DS-001
-- **Owner Role**: Senior Frontend Engineer
-- **Acceptance Criteria**: Responsive across desktop (1440px), laptop (1024px), tablet (768px), and mobile (375px); zero content-shift.
-
-### DS-003: Core UI Component Inventory
-- **Description**: Implement accessible base components (Buttons, Inputs, Select, Data Table, Modal, Drawer, Toast, Status Badge).
-- **Priority**: P0
-- **Dependencies**: DS-001
-- **Owner Role**: Senior Frontend Engineer
-- **Acceptance Criteria**: Complies with Radix UI / WCAG 2.2 AA; handles empty, loading skeleton, error, and disabled states.
+- [x] Project charter, governance, CI/CD, and security firewall workflows (`.github/workflows/`).
+- [x] Immutable ADRs `0001`–`0011` and operational runbooks (`docs/adr/`, `docs/runbooks/`).
+- [x] Root monorepo tooling (`package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`).
+- [x] `packages/design-tokens` (dual-theme light/dark tokens) and `packages/ui` (11 exported primitives).
+- [x] `apps/web` `(marketing)` dark landing page and 3-stage `PreviewSimulator`.
+- [x] `apps/web` `(app)` internal console shell with typed fixture views (`/workspace*`, PR `#70`).
 
 ---
 
-## Milestone 3: Operational Workspaces & Workflow Canvas
+## Active Milestone: `v3.0` — 30-Day WhatsApp Lead Pilot (Phases 11–14)
 
-### UI-001: Authentication Experience
-- **Description**: Implement login, reset password, email verification, invite acceptance, and session timeout views with restrained typography.
-- **Priority**: P0
-- **Dependencies**: DS-003
-- **Owner Role**: Frontend Engineer
-- **Acceptance Criteria**: Responsive form geometry, accessible error messages, zero AI-slop visual artifacts.
+### Phase 11 (Week 1): Reset, Audit & Scope Freeze
+- [x] Complete read-only repository audit (`docs/audits/REPOSITORY_AUDIT_2026-12-06.md`).
+- [ ] Resolve M0 security scan failures (`#13`: high/critical CVEs & Gitleaks license) and close `#39`.
+- [ ] Triage in-waiting PRs (`#56`, `#72`, `#73`).
+- [ ] Lock P0 open decisions (`docs/OPEN_DECISIONS.md`: pilot segment, customer, lead source, WhatsApp provider/ownership, consent/opt-out, follow-up rules).
+- [ ] Approve foundational ADRs (`0012` hybrid deployment, ORM confirmation for `0002`, WhatsApp adapter, lead ingestion/idempotency).
 
-### UI-002: Authenticated Dashboard & Home
-- **Description**: Implement executive automation health overview, workflow activity feed, provider status, and usage summaries.
-- **Priority**: P0
-- **Dependencies**: DS-002, DS-003
-- **Owner Role**: Frontend Engineer
-- **Acceptance Criteria**: Clear visual hierarchy, no decorative rainbow charts, dense tabular data presentations.
+### Phase 12 (Week 2): Core Lead Vertical Slice
+- [ ] Define lead ingestion contract and payload validation.
+- [ ] Implement client context resolution and tenant isolation checks.
+- [ ] Implement deduplication/idempotency and lead + execution persistence.
+- [ ] Implement queue/worker path, explicit state transitions, correlation IDs, and structured logging.
+- [ ] Add unit and integration tests for ingestion, duplicates, isolation, and failure states.
 
-### UI-003: WhatsApp Workspace UI
-- **Description**: Implement WhatsApp management pages (Connected WABAs, phone numbers, Meta approved templates, and delivery logs).
-- **Priority**: P0
-- **Dependencies**: DS-003
-- **Owner Role**: Frontend Engineer
-- **Acceptance Criteria**: Template previewer, category indicators, 24-hour customer care window flags.
+### Phase 13 (Week 3): WhatsApp Messaging, Operations & Usage Metering
+- [ ] Implement decoupled `WhatsAppProvider` adapter (with fakes & contract tests).
+- [ ] Verify approved templates and consent/opt-out enforcement for pilot.
+- [ ] Dispatch follow-up and persist provider message IDs and delivery status events.
+- [ ] Handle timeouts, rate limits, bounded retries, ambiguous outcomes, and DLQ state.
+- [ ] Add internal operator execution inspection and idempotent, rate-card-driven usage attribution.
 
-### UI-004: Email Workspace UI
-- **Description**: Implement Email management pages (Sending domains, DKIM/SPF status, provider settings, and bounce/complaint logs).
-- **Priority**: P0
-- **Dependencies**: DS-003
-- **Owner Role**: Frontend Engineer
-- **Acceptance Criteria**: Clear domain health indicators, template variable validation previews.
-
-### UI-005: Visual Workflow Canvas
-- **Description**: Build node-based workflow editor for triggers, filters, WhatsApp dispatch, Email dispatch, and conditional branching.
-- **Priority**: P1
-- **Dependencies**: DS-003
-- **Owner Role**: Senior Frontend Engineer
-- **Acceptance Criteria**: Pan, zoom, node selection, edge connections, validation state indicators, undo/redo.
-
-### UI-006: Billing & Cost Ledger UI
-- **Description**: Implement client spend tables, versioned rate card views, prepaid wallet balances, and reconciliation views.
-- **Priority**: P0
-- **Dependencies**: DS-003
-- **Owner Role**: Frontend Engineer
-- **Acceptance Criteria**: Itemized tabular ledger, unit economics margin display, zero misleading chart embellishments.
+### Phase 14 (Week 4): Pilot Deployment & Learning
+- [ ] Deploy selected hybrid profile and verify production configuration/secrets.
+- [ ] Run controlled pilot traffic with appropriate consent.
+- [ ] Monitor delivery, failures, queue health, and latency; reconcile provider usage.
+- [ ] Record engineering hours and KPIs (`docs/METRICS.md`), finalize runbooks, and review pilot.
 
 ---
 
-## Milestone 4: Backend Shared Reliability & Metering Engine (Backend Stream)
+## Deferred Backlog (P1 & P2)
 
-### Phase 1: Shared Reliability Foundation
-- [ ] Implement `packages/configuration` (Zod validation, secret masking).
-- [ ] Implement `packages/observability` (structured JSON logging, correlation IDs).
-- [ ] Implement `packages/queue` and `packages/retry` (BullMQ, bounded backoff, DLQ).
-- [ ] Implement `packages/billing-core` (UsageEvent schema, versioned rate cards, idempotency).
-- [ ] Implement `packages/testing` (shared fakes, mock providers).
+### P1 (Post-Pilot)
+- [ ] `(auth)` route group (`/login`, `/forgot-password`, `/reset-password`, `/verify-email` — issue `#18`) and auth guard on `(app)/layout.tsx`.
+- [ ] Internal operator RBAC roles and immutable audit trail for privileged actions.
+- [ ] Marketing accessibility remediation (`docs/ACCESSIBILITY_AUDIT.md`, `A11Y-01`..`A11Y-07`) and Phase 10 web closeout (`#24`).
+- [ ] Hosting target ADR & `deploy-web.md` / `rollback-web.md` completion.
+- [ ] Email automation service (`apps/email-automation`, SES/Resend adapters, suppression checks) where validated.
+- [ ] Repeatable deployment packs and reconciliation exports.
 
-### Phase 2: WhatsApp Automation MVP
-- [ ] Scaffold `apps/whatsapp-automation`.
-- [ ] Build Meta webhook verification and ingestion endpoints.
-- [ ] Implement `WhatsAppProvider` adapter (Meta Cloud API).
-- [ ] Implement template parameter validator and consent check.
-
-### Phase 3: Email Automation MVP
-- [ ] Scaffold `apps/email-automation`.
-- [ ] Implement `EmailProvider` adapter (Amazon SES & Resend).
-- [ ] Implement template rendering and suppression-list checks.
+### P2 (Future / Conditional — Out of MVP Scope)
+- [ ] Evaluate client-facing SaaS (only if customer evidence and unit economics justify).
+- [ ] Visual workflow canvas (`UI-005` / `@xyflow/react`) — **explicitly excluded from MVP and P1**.
+- [ ] Self-service onboarding, marketplace, broad CRM, advanced analytics.

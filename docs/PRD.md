@@ -1,104 +1,124 @@
-# Pathixo Flow - Product Requirements Document (PRD)
+# Pathixo Flow — Product Requirements Document (PRD)
 
-**Document Status**: Official Product Specification  
-**Version**: 1.0  
-**Date**: November 2026  
-**Owner**: Pathixo Pvt. Ltd.  
-**Product Type**: Internal, reusable automation delivery platform & service toolkit  
-**Repository Strategy**: Monorepo with independently deployable applications  
-
----
-
-## 1. Executive Summary
-
-Pathixo Flow is an internal engineering platform used to deliver repeatable business automation projects for small and mid-sized businesses, startups, and agencies. Its first two supported communication channels are **WhatsApp** and **Email**.
-
-The platform is **not** initially intended to be a public, self-serve SaaS product or a visual drag-and-drop workflow designer. It is a reusable implementation foundation that enables Pathixo engineers to scope, configure, deploy, operate, and maintain client automation projects faster and at lower cost than building each engagement from scratch.
-
-The suite contains separate WhatsApp and Email automation applications. Both leverage shared platform infrastructure where appropriate, including:
-- Asynchronous workflow execution primitives
-- Durable background job processing & worker abstraction
-- Bounded retry policies with exponential backoff & dead-letter storage
-- End-to-end structured logging with correlation IDs
-- Configuration schema validation & secret redaction
-- **P0 Financial Usage Metering & Cost Attribution**: An immutable ledger capturing provider usage, versioned rate cards, and client quotas.
+**Document Status:** Authoritative Product Specification (Synchronized with Documentation Pack v1.0)  
+**Version:** 1.1  
+**Date:** 2026-12-05 (reconciled 2026-12-06)  
+**Owner:** Pathixo Pvt. Ltd.  
+**Product Type:** Internal-first automation delivery and operations platform
 
 ---
 
-## 2. Product Thesis & Objectives
+## 1. Executive Summary & MVP Objective
 
-### Product Thesis
-> **Build the reusable 70–80% once, configure the common cases, and reserve custom development for client-specific business requirements.** Reuse must reduce delivery effort without sacrificing reliability, security, provider compliance, or client customization.
+Pathixo Flow is Pathixo's internal-first automation delivery and operations platform. It makes delivery of SMB business automations repeatable, reliable, observable, secure, and financially measurable.
 
-### Initial Business & Delivery Outcomes
-1. **Reduce Delivery Hours**: Target a 30–40% reduction in median engineering hours required to deliver repeatable WhatsApp and email automation projects.
-2. **Implementation Consistency**: Standardize testing, error handling, provider authentication, deployment runbooks, and client handovers across developers.
-3. **True Cost Visibility**: Attribute 100% of external variable provider consumption (Meta message fees, email units) directly to client contracts with zero unbilled usage.
-4. **Preserve Application Independence**: Keep WhatsApp and email services independently buildable, testable, and deployable.
+**MVP Objective:** Deliver **one real WhatsApp lead capture and follow-up workflow** for an SMB pilot, operated by **Pathixo engineers and internal operations**. Demonstrate ingestion through dispatch, monitoring, failure handling, and usage attribution.
+
+> Strategy & maturity path: [`STRATEGY.md`](STRATEGY.md) · Open decisions: [`OPEN_DECISIONS.md`](OPEN_DECISIONS.md)
 
 ---
 
-## 3. Scope and Non-Goals
+## 2. Users & Stakeholders
 
-### 3.1 Supported Scope
-* **WhatsApp Automation**:
-  - Webhook verification & cryptographic signature checking.
-  - Normalized event ingestion with sub-2s acknowledgement.
-  - Deduplication via idempotency keys to prevent repeat side effects.
-  - Outbound message & approved template dispatch.
-  - Template parameter validation against Meta constraints.
-  - Opt-in consent verification & instant `STOP` opt-out suppression.
-  - Meta Cloud API rate limits & queue backpressure management.
-* **Email Automation**:
-  - Outbound transactional & workflow email dispatch (Amazon SES / Resend).
-  - Version-controlled email templates with variable interpolation safety.
-  - Idempotent send processing preventing duplicate emails.
-  - Automated bounce, complaint, delivery, and unsubscribe webhook processing.
-  - Suppression-list enforcement prior to dispatch.
-* **Financial Ledger & Metering (P0 Foundation)**:
-  - Immutable `UsageEvent` recording per client, channel, and market.
-  - Version-controlled, effective-dated rate cards (Meta marketing/utility/auth rates, email units).
-  - Client prepaid wallets, credit limits, and automatic pause triggers.
-* **Client Delivery Assets**: Standard discovery checklists, configuration templates, Docker Compose manifests, and operational runbooks.
+- **Pathixo engineer:** configure, build, deploy, debug, maintain.
+- **Technical lead:** architecture, reliability, security, quality.
+- **Internal operations:** monitor executions and handle permitted operational tasks.
+- **Delivery manager:** track implementation and client delivery.
+- **Client administrator / operator:** possible future roles, **not** initial console users.
+- **SMB customer:** purchases the automation service and receives the outcome.
 
-### 3.2 Non-Goals for Initial Release
-* No public self-serve SaaS signup, subscription billing, or client dashboard.
-* No general-purpose visual, drag-and-drop workflow canvas.
-* No marketplace of third-party community plugins.
-* No AI autonomous agent engine or speculative cognitive looping.
-* No universal omnichannel inbox or CRM helpdesk.
-* No unsolicited bulk messaging or evasion of provider compliance restrictions.
+**Initial console audience:** Pathixo engineers and internal operations.
 
 ---
 
-## 4. Users and Stakeholders
+## 3. P0 Functional Requirements (MVP)
 
-* **Pathixo Engineer / Implementer**: Primary user. Configures workflows, integrates credentials, tests behavior, and deploys client containers.
-* **Pathixo Technical Lead**: Oversees architecture, security reviews, contract versioning, and shared package boundaries.
-* **Pathixo Delivery Manager**: Scopes client requirements, tracks delivery milestones, and coordinates client acceptance.
-* **Client Administrator**: Client-side authority providing Meta Business verification, approved templates, and billing authorization.
-* **Client Operator**: Business user whose systems trigger or receive automation outputs.
+### 3.1 Client / Configuration
+- Resolve client context before processing client data.
+- Validate configuration at startup/deployment.
+- Separate secrets from ordinary configuration.
+- Prevent cross-client credential or data references.
+- Audit production-relevant configuration changes.
+
+### 3.2 Lead Ingestion
+- Support the selected first source only.
+- Validate required fields.
+- Assign stable event/idempotency key.
+- Record source, received timestamp, client, and processing state.
+- Webhook acknowledgement target: under 2 seconds p95, to be measured.
+- Avoid slow provider calls in synchronous webhook path.
+
+### 3.3 Persistence / Execution
+- Persist accepted lead before asynchronous processing.
+- Track execution lifecycle and timestamps.
+- Use bounded retries and classify retryable/non-retryable errors.
+- Duplicate input must not duplicate business effects.
+- Propagate correlation IDs across ingress, queue, worker, provider, and usage record.
+
+### 3.4 WhatsApp
+- Use approved WhatsApp Business Platform/provider integration.
+- Respect templates, consent, opt-out, and provider policy.
+- Store provider message identifiers and delivery events.
+- Handle timeouts, rate limits, and ambiguous outcomes.
+- Avoid logging secrets or unnecessary sensitive content.
+
+### 3.5 Operations / Reliability
+- Structured logs, correlation IDs, health checks.
+- Queue depth and job-age visibility.
+- Bounded retries and dead-letter state.
+- Permission-controlled, audited retry/replay.
+- Distinguish `accepted`, `queued`, `sent`, `delivered`, `failed`, and `unknown` states where provider supports them.
+
+### 3.6 Financial Metering
+- Each billable provider event attributable to exactly one client and one usage record.
+- Duplicate inputs must not double-bill.
+- Versioned, date-effective rate cards.
+- Capture provider, category, unit/quantity, event time, client, pricing basis.
+- Separate billable and non-billable events.
+- Reconcile against provider reports/invoices.
+- Preserve immutable financial history; corrections are auditable adjustments.
+
+### 3.7 Security
+- Enforce authorization and client scoping at data boundaries.
+- Keep secrets out of logs, source control, and client-visible responses.
+- Authenticate provider webhooks.
+- Validate external input.
+- Audit privileged operations.
+- Test cross-client access.
+- Document and test backup restoration.
 
 ---
 
-## 5. Functional Requirements Summary
+## 4. P1 & P2 Scope
 
-* **CORE-001**: Independent application deployability (WhatsApp & Email).
-* **CORE-002**: Strict configuration validation on startup.
-* **CORE-003**: Complete separation of production credentials from source control.
-* **CORE-004 to CORE-006**: Structured JSON logging, correlation ID tracing, and asynchronous background worker processing.
-* **CORE-007**: Persistent idempotency preventing duplicate side effects.
-* **CORE-008 to CORE-010**: Bounded exponential backoff retries, dead-letter storage, and `/health/live` & `/health/ready` endpoints.
-* **FIN-001 to FIN-008**: P0 client spend attribution, date-effective rate cards, and itemized billing ledger export.
-* **WA-001 to WA-012**: WhatsApp webhook authentication, deduplication, template validation, consent enforcement, and provider abstraction.
-* **EM-001 to EM-010**: Email dispatch, safe template rendering, suppression verification, and bounce processing.
+- **P1 (Post-MVP):** Internal execution console; operator roles; repeatable deployment packs; usage/cost reporting; reconciliation export; runbooks; **email integration where validated**; additional lead sources after first source stabilizes.
+- **P2 / Later:** Client portal, self-service onboarding, visual workflow builder, marketplace, broad CRM, AI-generated workflow logic, advanced analytics.
 
 ---
 
-## 6. Success Metrics & Release Criteria
+## 5. Non-Functional Requirements
 
-* **Availability**: 99.5% monthly availability for managed production deployments.
-* **Ingress Latency**: Webhook acknowledgement within 2 seconds at p95.
-* **Cost Attribution**: $\ge 98\%$ of all provider spend attributed to specific clients.
-* **Duplicate Side Effects**: Exactly zero duplicate external dispatches for identical idempotency keys.
-* **Release Gate**: All automated tests, secret scans, configuration schemas, and security firewalls must pass cleanly before release.
+Reliability, bounded retries, idempotency, recoverable failure states; webhook acknowledgement target under 2s p95; zero cross-client leakage; data minimization and retention rules; provider cost attribution; explicit contracts and tests; operational runbooks.
+
+---
+
+## 6. MVP Acceptance Criteria
+
+1. Approved source submits a lead.
+2. Lead is validated, persisted, and associated with correct client.
+3. Duplicate events do not duplicate business effects or billable dispatch.
+4. Eligible lead triggers approved WhatsApp follow-up.
+5. Provider response/delivery events are recorded where available.
+6. Transient failures retry within bounded policy.
+7. Exhausted failures are visible and recoverable through audited process.
+8. Internal staff can inspect execution.
+9. Usage is attributed and reconciled.
+10. Security tests show no cross-client access.
+11. Deployment/recovery are documented.
+12. Required CI gates pass.
+
+---
+
+## 7. Open Requirements
+
+Pilot customer/segment; ingestion source; provider/account ownership; lead fields; consent/opt-out; follow-up timing and escalation; staff assignment; inbound replies; deployment topology/hosting; support and availability commitments. Tracked in [`OPEN_DECISIONS.md`](OPEN_DECISIONS.md).

@@ -1,6 +1,6 @@
 # Pathixo Flow
 
-> **Internal engineering platform and reusable automation delivery toolkit for WhatsApp and Email business workflows.**
+> **Internal-first automation delivery and operations platform for SMB business workflows — starting with WhatsApp lead capture and follow-up.**
 
 [![Monorepo: pnpm](https://img.shields.io/badge/Monorepo-pnpm-blue.svg)](https://pnpm.io/)
 [![License: Proprietary / Internal](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
@@ -9,13 +9,12 @@
 
 ## 1. What This Is
 
-**Pathixo Flow** is an internal delivery platform developed by **Pathixo Pvt. Ltd.** It lets engineers scope, configure, test, deploy, and operate repeatable client automations without rebuilding infrastructure for each engagement.
+**Pathixo Flow** is an internal-first delivery and operations platform developed by **Pathixo Pvt. Ltd.** It makes delivery of business automations repeatable, reliable, observable, secure, and financially measurable.
 
-> **Build the reusable 70–80% once, configure the common cases, and reserve custom development for client-specific business logic.**
+The platform is **not** initially a standalone public self-serve SaaS product and **not** a visual drag-and-drop workflow builder. Its initial console audience is **Pathixo engineers and internal operations**.
 
-The platform is **not** a public self-serve SaaS product and **not** a visual drag-and-drop workflow builder. It is a developer-operated toolkit engineered for reliable automation delivery with strict client isolation, deterministic idempotency, and automated cost attribution.
-
-Product rationale, scope, and non-goals: [`docs/PRD.md`](docs/PRD.md).
+- Product strategy & maturity path: [`docs/STRATEGY.md`](docs/STRATEGY.md)
+- Product requirements, MVP scope, and non-goals: [`docs/PRD.md`](docs/PRD.md)
 
 ---
 
@@ -25,14 +24,15 @@ Be precise about what exists, so nobody debugs a system that was never built.
 
 | Area | Status |
 | --- | --- |
-| `apps/web` — marketing site | **Implemented.** Next.js 15 App Router, React 19, Tailwind v4 |
-| `packages/ui` — component library | **Implemented.** Radix-based primitives |
-| `packages/design-tokens` — themes | **Implemented.** CSS variables and Tailwind preset |
-| `(auth)` and `(app)` route groups | Planned — see [ADR-0009](docs/adr/0009-route-group-segregation.md) |
-| `apps/whatsapp-automation` | Planned — not yet created |
-| `apps/email-automation` | Planned — not yet created |
+| `apps/web` — `(marketing)` site | **Implemented.** Next.js 15 App Router, React 19, Tailwind v4 |
+| `apps/web` — `(app)` console shell | **Implemented (fixture-only).** `/workspace*` routes using static fixtures; auth guard pending |
+| `apps/web` — `(auth)` route group | Planned — not yet created (issue `#18`; see [ADR-0009](docs/adr/0009-route-group-segregation.md)) |
+| `packages/ui` — component library | **Implemented.** 11 Radix/native primitives exported |
+| `packages/design-tokens` — themes | **Implemented.** CSS variables and Tailwind preset (light & dark themes) |
+| `apps/whatsapp-automation` | Planned (P0 pilot priority) — not yet created |
+| `apps/email-automation` | Deferred to P1 — not yet created |
 | Queue, billing, observability, retry packages | Planned — not yet created |
-| HTTP API | None. See [`docs/API.md`](docs/API.md) |
+| HTTP API & Database | None. See [`docs/API.md`](docs/API.md) |
 | Automated tests | None yet. `pnpm test` is a no-op |
 
 ---
@@ -129,13 +129,16 @@ Start at [`docs/README.md`](docs/README.md). The documents most people need firs
 | Document | Purpose |
 | --- | --- |
 | [`docs/README.md`](docs/README.md) | Index of all engineering documentation |
-| [`docs/PRD.md`](docs/PRD.md) | Product requirements, scope, non-goals |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System shape and data flow |
-| [`docs/adr/`](docs/adr/README.md) | Why key technical decisions were made |
+| [`docs/STRATEGY.md`](docs/STRATEGY.md) | Product strategy, target SMB segments, maturity path |
+| [`docs/PRD.md`](docs/PRD.md) | Product requirements, MVP scope, non-goals |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System shape, hybrid deployment, and data flow |
+| [`docs/METRICS.md`](docs/METRICS.md) | North Star metric, KPIs, and measurement rules |
+| [`docs/OPEN_DECISIONS.md`](docs/OPEN_DECISIONS.md) | P0/P1/Commercial open decisions & ADR backlog |
+| [`docs/adr/`](docs/adr/README.md) | Immutable architecture decision records (`0001`–`0011`+) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, testing, and pull request workflow |
 | [`docs/runbooks/`](docs/runbooks/README.md) | What to do when something breaks |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed per release |
-| [`ROADMAP.md`](ROADMAP.md) | Milestones and delivery phases |
+| [`ROADMAP.md`](ROADMAP.md) | Milestones and 30-day pilot delivery phases |
 
 ---
 

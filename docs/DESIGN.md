@@ -63,7 +63,7 @@ graph LR
 | `color-border-subtle` | `#ECEEE9` | Internal soft separators and inactive tab lines. |
 | `color-text-primary` | `#1D2421` | High-contrast deep ink for headings, body copy, and active labels. |
 | `color-text-secondary`| `#68716B` | Meta labels, timestamps, table header titles, and helper notes. |
-| `color-text-muted` | `#939B95` | Placeholder text, disabled inputs, and breadcrumb dividers. |
+| `color-text-muted` | `#636B65` | Placeholder text, disabled inputs, and breadcrumb dividers (WCAG AA compliant on `#F7F7F4`). |
 | `color-brand` | `#B85C38` | Restrained terracotta; primary CTA buttons, active selection rings, and key focal points. |
 | `color-brand-hover` | `#9E4D2C` | Hover state for primary brand buttons. |
 | `color-brand-subtle`| `#F8EFEA` | Brand badge backgrounds and active sidebar item backgrounds. |
@@ -76,7 +76,7 @@ graph LR
 
 ### 2.2 Color Usage Invariants
 - **Never Communicate Status by Color Alone**: A green badge must always include text (`Delivered`) or an identifiable icon. An error state must display clear copy (`Failed: E.164 Invalid`).
-- **Dark Mode Strategy**: Documented as a secondary, deferred theme. The light theme must be finalized with optimal WCAG contrast before creating a dark mode palette.
+- **Dual-Theme Scope**: The dark theme (`#08090A` canvas) is implemented for `(marketing)` only; the operational console `(app)` and `(auth)` surfaces use the accessible warm neutral light theme (`#F7F7F4` canvas).
 
 ---
 
@@ -178,6 +178,7 @@ graph TD
 ---
 
 ### 5.3 Authenticated Global Application Shell
+> **Initial Audience:** Pathixo engineers and internal operations only (no client self-service portal in MVP).
 * **Left Navigation Sidebar (Width: 240px, Collapsible to 56px)**:
   - Top: Organization switcher (active client context).
   - Navigation Sections:
@@ -204,7 +205,8 @@ graph TD
 
 ---
 
-### 5.5 Visual Workflow Management & Canvas
+### 5.5 Visual Workflow Management & Canvas *(P2 — Explicitly Excluded from MVP)*
+> **Scope Note:** A drag-and-drop visual workflow builder (`@xyflow/react`) is **out of scope for MVP and P1** per [`STRATEGY.md`](STRATEGY.md) and [`SCOPE.md`](SCOPE.md). Retained here only as a future P2 reference.
 * **Directory View**: Paginated data table listing active workflows with filters (`Channel`, `Status: Active/Draft`, `Trigger Type`).
 * **Visual Workflow Canvas**:
   - *Canvas Controls*: Pan, zoom (25%–200%), fit to screen, snap-to-grid (8px).

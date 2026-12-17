@@ -1,106 +1,52 @@
-# Pathixo Flow (Automation Suite) - Project Charter & Context
+# Pathixo Flow — Project Charter & Context
 
-## 1. Executive Summary & Vision
+## 1. What This Is
 
-**Pathixo Flow** is an internal engineering platform and reusable automation delivery toolkit developed by **Pathixo Pvt. Ltd.** to deliver repeatable, high-reliability business automations for small and mid-sized businesses (SMBs), startups, and agencies.
+**Pathixo Flow** is Pathixo's **internal-first automation delivery and operations platform**. It makes delivery of SMB business automations repeatable, reliable, observable, secure, and financially measurable. It is **not** initially a standalone public SaaS product and **not** a visual drag-and-drop workflow builder.
 
-The initial release focuses on two core channels:
-1. **WhatsApp Automation**
-2. **Email Automation**
+**Maturity Path:**
+1. **Phase 1: Internal delivery** — engineer-operated, configuration-first delivery, reusable infrastructure, observability, usage/cost attribution, internal console.
+2. **Phase 2: Accessible operations** — internal non-engineers can inspect approved workflows, monitor executions, handle permitted failures, and access reports with RBAC and auditability.
+3. **Phase 3: Evaluate client-facing SaaS** — proceed only if customer evidence, support capacity, security posture, and unit economics justify it (not a current commitment).
 
-### Strategic Delivery Thesis
-> "Build the reusable 70–80% once, configure the common cases, and reserve custom development for the remaining client-specific requirements."
+**Target Market:** SMBs, with priority segments: coaching institutes/education, schools, real estate, retail, and e-commerce. First pilot segment remains **open** pending Week 1 selection.
 
-The platform is **not** a public self-serve SaaS product and **not** a visual drag-and-drop workflow builder. It is a developer-operated engine engineered to reduce engineering delivery hours, standardize quality and testing, eliminate cross-client operational interference, and guarantee precise unit economics and cost recovery.
+**Initial Console Audience:** Pathixo engineers and internal operations.
 
 ---
 
 ## 2. Core Principles & Non-Negotiables
 
-1. **Reuse the stable parts, customize the business logic**: Standardize provider webhook ingestion, normalization, queuing, idempotency, retry policies, and financial metering.
-2. **One repository does not mean one runtime**: Monorepo source management with independently deployable application runtimes (`apps/whatsapp-automation`, `apps/email-automation`).
-3. **Independent applications, independently releasable**: Failure or release of one application must never block or require the release of the other.
-4. **Client isolation is foundational**: Deployment-per-client or strict tenant isolation; zero cross-client credential, event, log, or data leakage. Production secrets are never committed.
-5. **Prefer boring, proven infrastructure**: Conservative, stable components (Node.js/TypeScript, PostgreSQL, Redis queues, Docker) over premature distributed complexity.
-6. **No abstraction without a real repeated usecase**: Build only abstractions proven across at least two concrete client workflows.
-7. **Configuration-first delivery**: New client engagements expressible via versioned, validated configuration schemas before requiring custom code extensions.
-8. **Financial metering is a P0 requirement**: Client-level usage events, versioned rate cards, idempotency, and cost attribution must be built into the foundation—never deferred post-MVP.
+1. **One complete outcome first:** Deliver WhatsApp lead capture and follow-up end-to-end before broadening scope (Email automation is P1, post-pilot).
+2. **Configuration over client forks:** Prefer validated configuration schemas when safe; avoid abstractions without concrete use cases.
+3. **Hybrid deployment per client:** Select shared or dedicated topology per client without building a premature deployment control plane.
+4. **Strict client isolation:** Resolve and authorize client context at ingress; enforce scoping across DB, queues, caches, logs, and exports.
+5. **Effectively-once business effects:** Stable idempotency keys, explicit state transitions, bounded retries with jitter, and dead-letter handling.
+6. **Immutable financial ledger:** Separate event identity from pricing; resolve versioned, date-effective rate cards; never silently rewrite history (use auditable adjustments/reversals).
+7. **Immutable ADRs (`0001`–`0011`) & Sequential `0012+`:** Accepted ADRs `0001`–`0011` are never edited or renumbered; all new ADRs start at `0012`.
+8. **Human approval for material changes:** Agents never invent pilot customers, segments, ingestion sources, providers, hosting, or schema/tenancy changes.
 
 ---
 
-## 3. Product Goals and Non-Goals
+## Current Milestone: v3.0 30-Day WhatsApp Lead Pilot
 
-### 3.1 Goals
-* **Reusable Delivery Foundation**: Production starter services for WhatsApp and Email automation.
-* **Shared Reliability Primitives**: Shared packages for contracts, queue abstractions, retry strategies, configuration validation, and structured observability.
-* **Idempotency & Deduplication**: End-to-end duplicate suppression across webhook ingestion and outbound external side effects.
-* **Client Isolation**: Absolute segregation of credentials, recipient data, logs, and workflow state.
-* **Provider Abstraction**: Decoupled provider adapter layer allowing Meta Cloud API/BSP or SES/Resend switches without rewriting core business workflows.
-* **Financial Ledger & Metering**: Immutable usage tracking by client, provider, market, category, and date-effective rate cards.
-* **Repeatable Client Handover**: Standardized discovery checklists, configuration templates, and operational runbooks.
+**Goal:** Validate and deliver one real **WhatsApp lead capture and follow-up** workflow for an SMB pilot within a 30-day cycle (Phases 11–14), operated by Pathixo engineers and internal operations.
 
-### 3.2 Non-Goals (Initial Release)
-* **No Public Self-Serve SaaS Control Panel or Billing Portal**.
-* **No General-Purpose Drag-and-Drop Workflow Builder**.
-* **No Third-Party Automation Marketplace**.
-* **No AI Autonomous Agent Platform or Autonomous Workflow Designer**.
-* **No Universal Omnichannel Inbox or Support CRM**.
-* **No Shared Multi-Tenant Control Plane** prior to validated commercial demand.
-* **No Unsolicited Bulk Messaging or Evasion of Provider Policies**.
-
----
-
-## 4. Users and Stakeholders
-
-* **Pathixo Engineer / Implementer**: Configures client workflows, connects credentials, implements extensions, runs tests, and deploys applications.
-* **Pathixo Technical Lead**: Oversees architecture, shared package boundaries, security, code reviews, and release quality.
-* **Pathixo Delivery Manager**: Scopes client engagements, coordinates onboarding, and manages acceptance and handover.
-* **Client Administrator**: Provides accounts, approved templates, and business rules; receives usage reports.
-* **Client Operator**: Business end-user interacting with the deployed automations in day-to-day operations.
-
----
-
-## 5. Commercial & Financial Economics
-
-* **Three-Layer Financial Architecture**:
-  1. *Platform Economics*: Reusable engineering investment and fixed shared infrastructure (compute, DB, queue, logs).
-  2. *Client Economics*: Setup fees, recurring platform/support fees, and direct implementation labour.
-  3. *Provider Economics*: WhatsApp and email consumption measured and recharged separately.
-* **Golden Commercial Rule**: Never sell unlimited WhatsApp or email usage under a fixed fee. Provider usage must be client-owned or managed via a prepaid usage wallet with automatic low-balance pause triggers.
-* **Initial Targets**:
-  - Implementation Gross Margin: $\ge 40\%$
-  - Recurring Contribution Margin: $\ge 50\%$
-  - Provider Cost Recovery: $100\%$ of agreed billable usage
-  - Unbilled Usage: ₹0 at monthly close.
-
----
-
-## Current Milestone: v2.0 Application Foundation & Landing Page
-
-**Goal:** Establish the frontend application architecture, design system, and production-quality dark-themed marketing landing page for Pathixo Flow.
-
-**Target features:**
-- Next.js application foundation (App Router, TypeScript, Tailwind CSS, pnpm monorepo)
-- Dark-theme design system with design tokens and CSS custom properties
-- Production-quality dark-themed marketing landing page (hero, product preview, capabilities, channels, CTA, footer)
-- Responsive & accessible layouts (desktop, tablet, mobile) with WCAG AA compliance
-- Auth and app route group shells (placeholder architecture, no implementation)
-- Product preview component using real frontend components
-- Navigation and routing foundation for all planned pages
-
-**Key context:**
-- Dark theme applies to the public marketing website only; the authenticated application retains the warm neutral light theme
-- Visual reference: Linear's website aesthetic (dark, editorial, minimalist)
-- No backend implementation in this milestone
-- Anti-AI-slop rules enforced per DESIGN.md Section 1.2
+**Target capabilities:**
+- Week 1 (Phase 11): Repo audit, M0 security/CI greening (`#13`/`#39`), P0 pilot decisions & ADRs (`0012`+).
+- Week 2 (Phase 12): Lead ingestion contract, client resolution, deduplication/idempotency, persistence, queue/worker slice, tests.
+- Week 3 (Phase 13): Decoupled WhatsApp adapter, template/consent checks, delivery tracking, operator execution inspection, idempotent rate-card usage ledger.
+- Week 4 (Phase 14): Hybrid deployment, controlled pilot traffic, provider reconciliation, KPI/hours tracking, operational runbooks.
 
 ---
 
 ## Previous Milestones
 
 ### v1.0 Platform Inception & Technical Foundations
-- **Status**: Complete
-- **Delivered**: Project charter, PRD-derived requirements matrix, phased roadmap, CI/CD pipelines, security workflows, governance documentation, GitHub automation, comprehensive design specification, engineering rules, and technical contracts.
+- **Status:** Complete (`2026-11-05`) — Charter, CI/CD, security firewalls, governance, initial ADRs `0001`–`0005`.
+
+### v2.0 Application Foundation, Marketing Site & Console Shell
+- **Status:** Closed As-Built (`2026-12-06`) — `packages/design-tokens`, `packages/ui`, `PreviewSimulator`, `(marketing)` landing page, `(app)` fixture console shell, ADRs `0006`–`0011`, and runbooks. `(auth)` (`#18`), A11Y fixes, and Phase 10 closeout (`#24`) carried to P1 backlog.
 
 ---
 
@@ -123,5 +69,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-11-06*
-
+*Last updated: 2026-12-06*
